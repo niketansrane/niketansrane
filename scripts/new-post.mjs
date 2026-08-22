@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Scaffolds a new blog post: creates blogs/<path>/index.html from the
-// template, adds an entry to content/posts.json, and runs the build.
+// Scaffolds a new blog post: creates public/blogs/<path>/index.html from
+// the legacy template, adds an entry to content/posts.json, and regenerates listings.
 //
 // Usage:
 //   npm run new-post -- --slug my-post --title "My Post" \
@@ -17,6 +17,7 @@ import { spawnSync } from "node:child_process";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
+const PUBLIC_ROOT = resolve(ROOT, "public");
 
 function parseArgs(argv) {
   const out = {};
@@ -74,10 +75,10 @@ const post = {
   excerpt: args.excerpt,
 };
 
-const postDir = resolve(ROOT, "blogs", path);
+const postDir = resolve(PUBLIC_ROOT, "blogs", path);
 const postIndex = resolve(postDir, "index.html");
 if (existsSync(postIndex)) {
-  console.error(`Refusing to overwrite existing file: blogs/${path}/index.html`);
+  console.error(`Refusing to overwrite existing file: public/blogs/${path}/index.html`);
   process.exit(1);
 }
 
@@ -101,7 +102,7 @@ const rendered = template
 
 await mkdir(postDir, { recursive: true });
 await writeFile(postIndex, rendered, "utf8");
-console.log(`Created blogs/${path}/index.html`);
+console.log(`Created public/blogs/${path}/index.html`);
 
 // Insert into content/posts.json at the top (newest first).
 const postsPath = resolve(ROOT, "content/posts.json");

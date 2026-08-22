@@ -1,0 +1,117 @@
+---
+import postsData from "../../content/posts.json";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+interface Post {
+  path: string;
+  title: string;
+  titleHome?: string;
+  datetime: string;
+  dateDisplay: string;
+  readingTime: string;
+  excerpt: string;
+  excerptHome?: string;
+}
+
+const title = "Niketan Rane - Software Engineer & Builder";
+const description =
+  "Niketan Rane - Software Engineer at Microsoft building AI-powered developer productivity tools. Writing about authentication, ML systems, and developer experience.";
+const posts = (postsData.posts as Post[]).slice(0, 3);
+const projects = [
+  {
+    kind: "Developer tooling",
+    title: "Shanashma",
+    href: "https://github.com/niketansrane/shanashma",
+    excerpt:
+      "A Claude Code plugin marketplace that brings Azure DevOps workflows into the terminal.",
+  },
+  {
+    kind: "Browser extension",
+    title: "Netflix Ratings Overlay",
+    href: "https://github.com/niketansrane/movie-ratings-extension",
+    excerpt:
+      "IMDb and Rotten Tomatoes ratings directly on Netflix posters, with smart title matching and local caching.",
+  },
+];
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Niketan Rane",
+  url: "https://www.niketansrane.com",
+  sameAs: [
+    "https://github.com/niketansrane",
+    "https://linkedin.com/in/niketanrane",
+    "https://twitter.com/niketansrane",
+  ],
+  jobTitle: "Software Engineer",
+  worksFor: { "@type": "Organization", name: "Microsoft" },
+};
+---
+
+<BaseLayout title={title} description={description}>
+  <script
+    slot="head"
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(person)}
+  />
+
+  <section class="home-intro" aria-labelledby="intro-heading">
+    <h2 id="intro-heading">Building tools for developers.</h2>
+    <p>
+      I’m a software engineer at Microsoft building AI-powered developer productivity tools. I
+      write about AI-assisted development, authentication, machine learning systems, and the tools
+      I build along the way.
+    </p>
+  </section>
+
+  <section class="home-section" aria-labelledby="articles-heading">
+    <div class="section-heading">
+      <h2 id="articles-heading">Recent writing</h2>
+      <a href="/blogs/">View all writing →</a>
+    </div>
+
+    <div class="home-list">
+      {
+        posts.map((post) => (
+          <article class="blog-preview">
+            <a href={`/blogs/${post.path}/`} class="blog-preview-link">
+              <div class="blog-meta">
+                <time datetime={post.datetime} class="blog-date">{post.dateDisplay}</time>
+                <span class="blog-reading-time">{post.readingTime}</span>
+              </div>
+              <h3>{post.titleHome ?? post.title}</h3>
+              <p class="blog-excerpt">{post.excerptHome ?? post.excerpt}</p>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="projects-heading">
+    <div class="section-heading">
+      <h2 id="projects-heading">Featured projects</h2>
+      <a href="/projects/">View all projects →</a>
+    </div>
+
+    <div class="home-list">
+      {
+        projects.map((project) => (
+          <article class="blog-preview">
+            <a
+              href={project.href}
+              class="blog-preview-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <p class="project-kind">{project.kind}</p>
+              <h3>{project.title}</h3>
+              <p class="blog-excerpt">{project.excerpt}</p>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

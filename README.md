@@ -42,14 +42,28 @@ If you want to talk Developer Experience, AI for developer productivity or crick
 
 This repository is my personal website—a minimalist, Ubuntu-inspired blog where I write about developer productivity, authentication systems, machine learning, and building tools that make engineers' lives easier.
 
+The site is being migrated incrementally to [Astro](https://astro.build). Astro renders the homepage from `src/` while unchanged legacy pages live in `public/`; `npm run build` combines both into the deployable `dist/` directory.
+
 **Live at**: [niketansrane.com](https://www.niketansrane.com)
+
+### Local development
+
+```sh
+npm install       # install Astro
+npm run dev       # development server at http://localhost:4321
+npm run build     # generate legacy listings and build dist/
+npm run preview   # serve the production build locally
+npm run verify    # build and test the deployable output
+```
+
+Never edit `dist/` directly—it is recreated by every production build.
 
 ### Authoring a new post
 
-`content/posts.json` is the single source of truth for the post list. The home page, blogs index, sitemap, RSS feed (`feed.xml`), and README "Recent Writing" section are regenerated from it between `<!-- POSTS:START -->` / `<!-- POSTS:END -->` markers — never edit those listings by hand.
+`content/posts.json` is the single source of truth for post metadata. Astro reads it for the homepage; the legacy blog index, sitemap, RSS feed, and README "Recent Writing" section are regenerated from it. Never edit generated listings by hand.
 
 ```sh
-# Scaffold a new post (creates blogs/<slug>/index.html + posts.json entry, then builds)
+# Scaffold a new post (creates public/blogs/<slug>/index.html + metadata)
 npm run new-post -- \
   --slug my-post-slug \
   --title "My Post Title" \
@@ -57,12 +71,12 @@ npm run new-post -- \
   --reading "5 min read" \
   --category technical    # or "personal" (nests under blogs/personal/<slug>/)
 
-# Edit blogs/<slug>/index.html to write the post
+# Edit public/blogs/<slug>/index.html to write the post
 
-# After any change to a post's metadata
+# After changing post metadata, generate and build the site
 npm run build
 
-# CI-friendly drift check (exits 1 if `npm run build` would change anything)
+# CI-friendly source drift check
 npm run check
 ```
 

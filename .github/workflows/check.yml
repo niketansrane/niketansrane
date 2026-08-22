@@ -14,9 +14,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
+          cache: npm
 
-      # No dependencies to install — build and test scripts use only Node built-ins.
-      # Verify generated files, the permanent URL contract, and internal links.
+      - name: Install dependencies
+        run: npm ci
+
+      # Build the Astro deployment artifact, then verify its permanent URLs and links.
       - name: Verify site integrity and backward-compatible URLs
         run: npm run verify
