@@ -52,6 +52,11 @@
     color: var(--accent);
 }
 
+.blog-nav a[aria-current="page"] {
+    color: var(--accent-strong);
+    font-weight: 600;
+}
+
 .blog-main {
     flex: 1;
 }

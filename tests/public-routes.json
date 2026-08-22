@@ -1,0 +1,21 @@
+{
+  "_comment": "Permanent public URL contract. Do not remove a route unless an intentional redirect is added and tested.",
+  "routes": [
+    "/",
+    "/404.html",
+    "/about/",
+    "/blogs/",
+    "/projects/",
+    "/feed.xml",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/blogs/understanding-2-and-1-bash-redirection/",
+    "/blogs/workflow-ai-assisted-development/",
+    "/blogs/personal/returning-to-myself/",
+    "/blogs/shanashma-claude-code-plugin-azure-devops/",
+    "/blogs/claude-agent-continuous-codebase-improvement/",
+    "/blogs/teaching-machines-find-right-reviewers/",
+    "/blogs/understanding-authentication-openid/",
+    "/blogs/understanding-authentication-oauth/"
+  ]
+}
