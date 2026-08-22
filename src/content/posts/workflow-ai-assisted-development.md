@@ -2,6 +2,8 @@
 slug: workflow-ai-assisted-development
 title: The Workflow I've Settled On for AI-Assisted Development
 description: The workflow I've settled on for AI-assisted development—using Copilot as a sounding board, separating data from presentation, and turning workflows into reusable skills.
+excerpt: Using Copilot as a sounding board, separating data from presentation, and turning successful workflows into reusable skills—how AI changed the way I think, not just how I write code.
+excerptHome: Using Compound Engineering's Ideate and Brainstorm skills as a sounding board, separating data from presentation, and turning successful workflows into reusable skills—how AI changed the way I think, not just how I write code.
 pubDate: 2026-06-09
 readingTime: 5 min read
 category: technical

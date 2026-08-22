@@ -2,6 +2,7 @@
 slug: "claude-agent-continuous-codebase-improvement"
 title: "Building a Claude Agent for Continuous Codebase Improvement"
 description: "Building a Claude sub-agent workflow to continuously analyze and improve codebases with small, incremental changes. Learn about breaking tasks into finder, implementer, and reviewer sub-agents."
+excerpt: "Building a Claude sub-agent workflow to continuously analyze and improve codebases with small, incremental changes—using a finder, implementer, and reviewer pattern."
 pubDate: 2026-01-18
 readingTime: "7 min read"
 category: technical

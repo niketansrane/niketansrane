@@ -2,6 +2,7 @@
 slug: "understanding-2-and-1-bash-redirection"
 title: "Understanding 2>&1 in 3 Minutes"
 description: "A 3-minute walkthrough of what 2>&1 actually means in bash. File descriptors, stdout vs stderr, the left-to-right gotcha, and useful patterns like /dev/null."
+excerpt: "Breaking down what command > output.log 2>&1 actually means—file descriptors, stdout vs stderr, and useful patterns like splitting streams and /dev/null."
 pubDate: 2026-06-29
 readingTime: "3 min read"
 category: technical

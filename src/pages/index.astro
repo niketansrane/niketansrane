@@ -1,22 +1,11 @@
 ---
-import postsData from "../../content/posts.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
-
-interface Post {
-  path: string;
-  title: string;
-  titleHome?: string;
-  datetime: string;
-  dateDisplay: string;
-  readingTime: string;
-  excerpt: string;
-  excerptHome?: string;
-}
+import { displayMonth, getPublishedPosts, machineDate, postUrl } from "../lib/posts";
 
 const title = "Niketan Rane - Software Engineer & Builder";
 const description =
   "Niketan Rane - Software Engineer at Microsoft building AI-powered developer productivity tools. Writing about authentication, ML systems, and developer experience.";
-const posts = (postsData.posts as Post[]).slice(0, 3);
+const posts = (await getPublishedPosts()).slice(0, 3);
 const projects = [
   {
     kind: "Developer tooling",
@@ -75,13 +64,15 @@ const person = {
       {
         posts.map((post) => (
           <article class="blog-preview">
-            <a href={`/blogs/${post.path}/`} class="blog-preview-link">
+            <a href={postUrl(post)} class="blog-preview-link">
               <div class="blog-meta">
-                <time datetime={post.datetime} class="blog-date">{post.dateDisplay}</time>
-                <span class="blog-reading-time">{post.readingTime}</span>
+                <time datetime={machineDate(post.data.pubDate)} class="blog-date">
+                  {displayMonth(post.data.pubDate)}
+                </time>
+                <span class="blog-reading-time">{post.data.readingTime}</span>
               </div>
-              <h3>{post.titleHome ?? post.title}</h3>
-              <p class="blog-excerpt">{post.excerptHome ?? post.excerpt}</p>
+              <h3>{post.data.title}</h3>
+              <p class="blog-excerpt">{post.data.excerptHome ?? post.data.excerpt}</p>
             </a>
           </article>
         ))

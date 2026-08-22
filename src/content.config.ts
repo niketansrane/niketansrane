@@ -7,6 +7,8 @@ const posts = defineCollection({
     slug: z.string(),
     title: z.string(),
     description: z.string(),
+    excerpt: z.string(),
+    excerptHome: z.string().optional(),
     pubDate: z.coerce.date(),
     readingTime: z.string(),
     category: z.enum(["technical", "personal"]),

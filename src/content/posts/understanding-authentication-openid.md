@@ -2,6 +2,8 @@
 slug: "understanding-authentication-openid"
 title: "Understanding Authentication: OpenID Connect"
 description: "Learn how to outsource user authentication to Microsoft using OpenID Connect with practical code examples. Understanding federated authentication and ID tokens."
+excerpt: "Learn how to outsource user authentication to Microsoft using OpenID Connect. A practical guide with code examples showing how to implement federated authentication in a FastAPI application."
+excerptHome: "Learn how to outsource user authentication to Microsoft using OpenID Connect with practical code examples."
 pubDate: 2025-09-01
 readingTime: "5 min read"
 category: technical
