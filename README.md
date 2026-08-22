@@ -67,3 +67,13 @@ npm run check
 ```
 
 The build refuses to run if any post listed in `posts.json` is missing its `index.html` — broken links cannot ship.
+
+### Verifying public URLs
+
+Run the phase verification before opening or merging a pull request:
+
+```sh
+npm run verify
+```
+
+`tests/public-routes.json` is the backward-compatibility contract. The tests ensure every URL in it still maps to a deployable file, every post is represented in the contract, and links or assets referenced by published HTML resolve locally. Add new permanent routes to the contract; do not remove old routes without adding and testing an intentional redirect.
