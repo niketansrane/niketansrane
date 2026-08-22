@@ -60,18 +60,19 @@ Never edit `dist/` directly—it is recreated by every production build.
 
 ### Authoring a new post
 
-`content/posts.json` is the single source of truth for post metadata. Astro reads it for the homepage; the legacy blog index, sitemap, RSS feed, and README "Recent Writing" section are regenerated from it. Never edit generated listings by hand.
+New articles are Markdown files in Astro's validated `posts` content collection. During the incremental migration, `content/posts.json` still supplies shared listing metadata for the homepage, legacy blog index, sitemap, RSS feed, and README. Never edit generated listings by hand.
 
 ```sh
-# Scaffold a new post (creates public/blogs/<slug>/index.html + metadata)
+# Scaffold a validated src/content/posts/<slug>.md article + listing metadata
 npm run new-post -- \
   --slug my-post-slug \
   --title "My Post Title" \
   --excerpt "Short summary used on listings and meta tags." \
   --reading "5 min read" \
-  --category technical    # or "personal" (nests under blogs/personal/<slug>/)
+  --category technical \
+  --tags "AI, Developer Experience"
 
-# Edit public/blogs/<slug>/index.html to write the post
+# Edit src/content/posts/<slug>.md to write the post
 
 # After changing post metadata, generate and build the site
 npm run build
@@ -80,7 +81,7 @@ npm run build
 npm run check
 ```
 
-The build refuses to run if any post listed in `posts.json` is missing its `index.html` — broken links cannot ship.
+The build refuses to run if a post listed in `posts.json` has neither a migrated Markdown source nor a legacy HTML page—broken links cannot ship. Astro also validates Markdown frontmatter against `src/content.config.ts`.
 
 ### Verifying public URLs
 

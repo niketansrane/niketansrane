@@ -99,6 +99,18 @@ test("every blog post remains part of the public URL contract", async () => {
   }
 });
 
+test("the shared header does not render the removed role subtitle", async () => {
+  const htmlFiles = await findHtmlFiles(ROOT);
+  for (const file of htmlFiles) {
+    const html = await readFile(file, "utf8");
+    assert.doesNotMatch(
+      html,
+      /<p\s+class=["']subtitle["'][^>]*>/i,
+      `${fileToRoute(file)} still renders the old header subtitle`,
+    );
+  }
+});
+
 test("all internal links and assets in published HTML resolve", async (t) => {
   const htmlFiles = await findHtmlFiles(ROOT);
 

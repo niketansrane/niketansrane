@@ -1,0 +1,74 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  readingTime: string;
+  tags: string[];
+  image?: string;
+}
+
+const { title, description, pubDate, readingTime, tags, image } = Astro.props;
+const dateDisplay = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+}).format(pubDate);
+const pageURL = new URL(Astro.url.pathname, Astro.site);
+const blogPosting = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  mainEntityOfPage: { "@type": "WebPage", "@id": pageURL.toString() },
+  headline: title,
+  description,
+  ...(image && { image: new URL(image, Astro.site).toString() }),
+  datePublished: pubDate.toISOString(),
+  author: {
+    "@type": "Person",
+    name: "Niketan Rane",
+    url: "https://www.niketansrane.com",
+  },
+  publisher: { "@type": "Person", name: "Niketan Rane" },
+  keywords: tags,
+};
+---
+
+<BaseLayout
+  title={`${title} - Niketan Rane`}
+  description={description}
+  image={image}
+  type="article"
+  pubDate={pubDate}
+  tags={tags}
+>
+  <link slot="head" rel="stylesheet" href="/blogs/blog.css" />
+  <script
+    slot="head"
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(blogPosting)}
+  />
+
+  <article class="post-content">
+    <header class="post-header">
+      <div class="post-meta">
+        <time datetime={pubDate.toISOString().slice(0, 10)} class="post-date">{dateDisplay}</time>
+        <span class="post-reading-time">{readingTime}</span>
+      </div>
+      <h1 class="post-title">{title}</h1>
+      <div class="post-tags">
+        {tags.map((tag) => <span class="post-tag">{tag}</span>)}
+      </div>
+    </header>
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <footer class="post-footer">
+      <a href="/blogs/" class="back-link">&larr; Writing</a>
+    </footer>
+  </article>
+</BaseLayout>
