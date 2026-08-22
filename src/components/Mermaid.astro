@@ -3,20 +3,31 @@
 ---
 
 <script>
-  import mermaid from "mermaid";
+  type MermaidApi = (typeof import("mermaid"))["default"];
 
   const definitions = new Map<HTMLElement, string>();
+  let mermaidPromise: Promise<MermaidApi> | undefined;
+  let renderTask: Promise<void> | undefined;
   let renderSequence = 0;
+  let hasRendered = false;
 
   function currentTheme(): "default" | "dark" {
     const theme = document.documentElement.getAttribute("data-theme");
     return theme === "dark" || theme === "sublime" ? "dark" : "default";
   }
 
+  function loadMermaid(): Promise<MermaidApi> {
+    mermaidPromise ??= import("mermaid").then((module) => module.default);
+    return mermaidPromise;
+  }
+
   async function renderMermaid() {
-    const nodes = Array.from(document.querySelectorAll<HTMLElement>("pre.mermaid"));
+    const nodes = Array.from(
+      document.querySelectorAll<HTMLElement>("pre.mermaid"),
+    );
     if (nodes.length === 0) return;
 
+    const mermaid = await loadMermaid();
     for (const node of nodes) {
       if (!definitions.has(node)) definitions.set(node, node.textContent ?? "");
       node.textContent = definitions.get(node) ?? "";
@@ -28,11 +39,15 @@
       securityLevel: "strict",
       theme: currentTheme(),
     });
+
     // Render independently so one malformed diagram cannot block the others.
     for (const node of nodes) {
       try {
         const id = `mermaid-diagram-${renderSequence++}`;
-        const { svg, bindFunctions } = await mermaid.render(id, definitions.get(node) ?? "");
+        const { svg, bindFunctions } = await mermaid.render(
+          id,
+          definitions.get(node) ?? "",
+        );
         node.innerHTML = svg;
         bindFunctions?.(node);
         node.removeAttribute("data-mermaid");
@@ -46,8 +61,34 @@
         console.error("Unable to render Mermaid diagram", error);
       }
     }
+    hasRendered = true;
   }
 
-  void renderMermaid();
-  document.addEventListener("themechange", () => void renderMermaid());
+  function queueRender() {
+    if (renderTask) return;
+    const task = renderMermaid();
+    renderTask = task;
+    void task.finally(() => {
+      if (renderTask === task) renderTask = undefined;
+    });
+  }
+
+  const diagramNodes = document.querySelectorAll<HTMLElement>("pre.mermaid");
+  if ("IntersectionObserver" in window && diagramNodes.length > 0) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        queueRender();
+      },
+      { rootMargin: "300px 0px" },
+    );
+    diagramNodes.forEach((node) => observer.observe(node));
+  } else {
+    queueRender();
+  }
+
+  document.addEventListener("themechange", () => {
+    if (hasRendered) queueRender();
+  });
 </script>

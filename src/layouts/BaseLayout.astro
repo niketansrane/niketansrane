@@ -7,13 +7,15 @@ interface Props {
   title: string;
   description: string;
   image?: string;
+  imageAlt?: string;
   type?: "website" | "article" | "profile";
   pubDate?: Date;
   tags?: string[];
   noindex?: boolean;
 }
 
-const { title, description, image, type, pubDate, tags, noindex } = Astro.props;
+const { title, description, image, imageAlt, type, pubDate, tags, noindex } =
+  Astro.props;
 ---
 
 <!doctype html>
@@ -23,6 +25,7 @@ const { title, description, image, type, pubDate, tags, noindex } = Astro.props;
       title={title}
       description={description}
       image={image}
+      imageAlt={imageAlt}
       type={type}
       pubDate={pubDate}
       tags={tags}
