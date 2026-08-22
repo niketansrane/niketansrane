@@ -34,23 +34,29 @@
         }
       });
 
-      const blocks = document.querySelectorAll('pre[data-language="mermaid"], pre.mermaid, code.language-mermaid');
+      const blocks = document.querySelectorAll('pre[data-language="mermaid"], pre.mermaid');
 
       for (let i = 0; i < blocks.length; i++) {
-        const el = blocks[i];
-        const preElement = el.tagName.toLowerCase() === 'code' ? el.parentElement : el;
+        const preElement = blocks[i];
         if (!preElement || preElement.dataset.mermaidRendered === 'true') continue;
 
-        // Extract raw code text
-        let code = preElement.textContent || '';
-        // Strip frontmatter config if present to avoid syntax collisions
+        // Extract raw code text line by line from Shiki wrapper or pre text
+        let code = '';
+        const lineElements = preElement.querySelectorAll('.line');
+        if (lineElements.length > 0) {
+          code = Array.from(lineElements).map(el => el.textContent || '').join('\n');
+        } else {
+          code = preElement.textContent || '';
+        }
+
+        // Strip frontmatter config if present
         code = code.replace(/^---[\s\S]*?---\s*/m, '').trim();
 
         if (!code) continue;
 
         try {
           renderCounter++;
-          const id = `mermaid-graph-${renderCounter}-${Date.now()}`;
+          const id = `mermaid_graph_${renderCounter}_${Date.now()}`;
           const { svg } = await mermaid.render(id, code);
 
           const wrapper = document.createElement('div');
@@ -64,7 +70,9 @@
           preElement.style.display = 'none';
           preElement.parentNode?.insertBefore(wrapper, preElement);
         } catch (err) {
-          console.error('Failed to render Mermaid diagram:', err, code);
+          console.error('Failed to render Mermaid diagram:', err);
+          // Leave pre element visible on error so content is not lost
+          preElement.dataset.mermaidRendered = 'error';
         }
       }
     }
