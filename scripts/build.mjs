@@ -49,10 +49,14 @@ function replaceRegion(source, id, newInner) {
   if (openIdx === -1 || closeIdx === -1) {
     throw new Error(`Markers for region "${id}" not found.`);
   }
+  // Preserve the file's existing line endings. Without this, a Windows
+  // checkout (CRLF) is reported as stale even when generated content matches.
+  const eol = source.includes("\r\n") ? "\r\n" : "\n";
+  const inner = newInner.replace(/\r?\n/g, eol);
   const indent = " ".repeat(getIndent(source, id));
   const before = source.slice(0, openIdx + open.length);
   const after = source.slice(closeIdx);
-  return `${before}\n${newInner}\n${indent}${after}`;
+  return `${before}${eol}${inner}${eol}${indent}${after}`;
 }
 
 // --- Renderers --------------------------------------------------------------
@@ -205,7 +209,8 @@ async function main() {
   const feedItemsIndent = getIndent(feedSrc, "feed-items");
   const feedLastBuildIndent = getIndent(feedSrc, "feed-lastbuild");
 
-  const homeCards = posts.map((p) => renderHomeCard(p, homeIndent)).join("\n\n");
+  // The homepage is an overview; the complete archive remains at /blogs/.
+  const homeCards = posts.slice(0, 3).map((p) => renderHomeCard(p, homeIndent)).join("\n\n");
   const blogsCards = posts.map((p) => renderBlogsCard(p, blogsIndent)).join("\n\n");
   const sitemapEntries = renderSitemapEntries(posts, sitemapIndent);
   const feedItems = renderFeedItems(posts, feedItemsIndent);
