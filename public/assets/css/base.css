@@ -165,6 +165,7 @@ button:focus-visible {
   }
   .theme-switcher,
   .contact-links svg,
+  .site-footer .social-links,
   .blog-nav,
   nav {
     display: none !important;

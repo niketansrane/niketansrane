@@ -1,0 +1,74 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  kind: string;
+  stack: string[];
+  repository: string;
+  status: "active" | "archived" | "work-in-progress";
+  image?: string;
+}
+
+const { title, description, kind, stack, repository, status, image } =
+  Astro.props;
+const statusLabel = status.replaceAll("-", " ");
+const project = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: title,
+  description,
+  codeRepository: repository,
+  author: {
+    "@type": "Person",
+    name: "Niketan Rane",
+    url: "https://www.niketansrane.com",
+  },
+  programmingLanguage: stack,
+};
+---
+
+<BaseLayout
+  title={`${title} - Niketan Rane`}
+  description={description}
+  image={image}
+>
+  <link slot="head" rel="stylesheet" href="/blogs/blog.css" />
+  <script
+    slot="head"
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(project)}
+  />
+
+  <article class="post-content project-content">
+    <header class="post-header">
+      <div class="post-meta">
+        <span class="post-category-badge technical">{kind}</span>
+        <span class="project-status">{statusLabel}</span>
+      </div>
+      <h1 class="post-title">{title}</h1>
+      <p class="project-description">{description}</p>
+      <div class="post-tags">
+        {stack.map((technology) => <span class="post-tag">{technology}</span>)}
+      </div>
+      <a
+        class="btn-secondary project-repository"
+        href={repository}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        View source on GitHub →
+      </a>
+    </header>
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <footer class="post-footer">
+      <a href="/projects/" class="back-link">&larr; All projects</a>
+    </footer>
+  </article>
+</BaseLayout>
