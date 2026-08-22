@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import { readFile, readdir, stat } from "node:fs/promises";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+
+const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = resolve(process.env.SITE_OUTPUT_DIR ?? PROJECT_ROOT);
+const SITE_ORIGIN = "https://www.niketansrane.com";
+const PLATFORM_PATHS = ["/_vercel/"];
+const contract = JSON.parse(
+  await readFile(new URL("./public-routes.json", import.meta.url), "utf8"),
+);
+
+function routeToFile(route) {
+  const url = new URL(route, SITE_ORIGIN);
+  const pathname = decodeURIComponent(url.pathname);
+
+  if (pathname === "/") return join(ROOT, "index.html");
+  if (pathname.endsWith("/")) {
+    return join(ROOT, pathname.slice(1), "index.html");
+  }
+  return join(ROOT, pathname.slice(1));
+}
+
+async function isFile(path) {
+  try {
+    return (await stat(path)).isFile();
+  } catch {
+    return false;
+  }
+}
+
+async function findHtmlFiles(directory) {
+  const files = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if ([".git", "node_modules", "templates", "tests"].includes(entry.name)) continue;
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...(await findHtmlFiles(path)));
+    if (entry.isFile() && entry.name.endsWith(".html")) files.push(path);
+  }
+  return files;
+}
+
+function fileToRoute(file) {
+  const rel = relative(ROOT, file).split(sep).join("/");
+  if (rel === "index.html") return "/";
+  if (rel.endsWith("/index.html")) return `/${rel.slice(0, -"index.html".length)}`;
+  return `/${rel}`;
+}
+
+function referencesIn(html) {
+  return [...html.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)].map(
+    (match) => match[1],
+  );
+}
+
+function localPath(reference, pageRoute) {
+  if (
+    !reference ||
+    reference.startsWith("#") ||
+    reference.startsWith("mailto:") ||
+    reference.startsWith("tel:") ||
+    reference.startsWith("data:") ||
+    reference.startsWith("javascript:")
+  ) {
+    return null;
+  }
+
+  const url = new URL(reference, new URL(pageRoute, SITE_ORIGIN));
+  if (url.origin !== SITE_ORIGIN) return null;
+  if (PLATFORM_PATHS.some((prefix) => url.pathname.startsWith(prefix))) return null;
+  return url.pathname;
+}
+
+test("every backward-compatible public URL maps to a deployable file", async (t) => {
+  for (const route of contract.routes) {
+    await t.test(route, async () => {
+      const file = routeToFile(route);
+      assert.equal(
+        await isFile(file),
+        true,
+        `${route} should resolve to ${relative(ROOT, file)}`,
+      );
+    });
+  }
+});
+
+test("every blog post remains part of the public URL contract", async () => {
+  const posts = JSON.parse(
+    await readFile(join(PROJECT_ROOT, "content/posts.json"), "utf8"),
+  ).posts;
+  const routes = new Set(contract.routes);
+
+  for (const post of posts) {
+    const route = `/blogs/${post.path}/`;
+    assert.equal(routes.has(route), true, `${route} is missing from tests/public-routes.json`);
+  }
+});
+
+test("all internal links and assets in published HTML resolve", async (t) => {
+  const htmlFiles = await findHtmlFiles(ROOT);
+
+  for (const file of htmlFiles) {
+    const pageRoute = fileToRoute(file);
+    const html = await readFile(file, "utf8");
+
+    await t.test(pageRoute, async () => {
+      for (const reference of referencesIn(html)) {
+        const pathname = localPath(reference, pageRoute);
+        if (!pathname) continue;
+
+        const target = routeToFile(pathname);
+        assert.equal(
+          await isFile(target),
+          true,
+          `${pageRoute} references missing ${reference} (${relative(ROOT, target)})`,
+        );
+      }
+    });
+  }
+});

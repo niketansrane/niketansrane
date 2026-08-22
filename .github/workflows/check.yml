@@ -16,8 +16,7 @@ jobs:
         with:
           node-version: "20"
 
-      # No dependencies to install — build scripts use only Node built-ins.
-      # `npm run check` runs the build in dry-run mode and exits non-zero if
-      # any generated listing (home, blogs index, sitemap, README) is stale.
-      - name: Verify generated listings are up to date
-        run: npm run check
+      # No dependencies to install — build and test scripts use only Node built-ins.
+      # Verify generated files, the permanent URL contract, and internal links.
+      - name: Verify site integrity and backward-compatible URLs
+        run: npm run verify
