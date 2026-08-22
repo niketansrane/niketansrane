@@ -9,9 +9,10 @@ interface Props {
   repository: string;
   status: "active" | "archived" | "work-in-progress";
   image?: string;
+  imageAlt?: string;
 }
 
-const { title, description, kind, stack, repository, status, image } =
+const { title, description, kind, stack, repository, status, image, imageAlt } =
   Astro.props;
 const statusLabel = status.replaceAll("-", " ");
 const project = {
@@ -33,6 +34,7 @@ const project = {
   title={`${title} - Niketan Rane`}
   description={description}
   image={image}
+  imageAlt={imageAlt}
 >
   <link slot="head" rel="stylesheet" href="/blogs/blog.css" />
   <script
