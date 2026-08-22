@@ -49,8 +49,8 @@ const findMarkdownFiles = async (directory) => [
   ...(await findFiles(directory, ".mdx")),
 ];
 
-async function markdownSlugs() {
-  const directory = join(PROJECT_ROOT, "src/content/posts");
+async function collectionSlugs(collection) {
+  const directory = join(PROJECT_ROOT, "src/content", collection);
   const files = await findMarkdownFiles(directory);
   return Promise.all(
     files.map(async (file) => {
@@ -61,6 +61,9 @@ async function markdownSlugs() {
     }),
   );
 }
+
+const markdownSlugs = () => collectionSlugs("posts");
+const projectSlugs = () => collectionSlugs("projects");
 
 function fileToRoute(file) {
   const rel = relative(ROOT, file).split(sep).join("/");
@@ -151,7 +154,7 @@ test("migrated standalone pages retain their primary content", async () => {
   const projects = await readFile(routeToFile("/projects/"), "utf8");
   const notFound = await readFile(routeToFile("/404.html"), "utf8");
 
-  assert.equal((about.match(/class="experience-item"/g) ?? []).length, 8);
+  assert.equal((about.match(/class="experience-item"/g) ?? []).length, 9);
   assert.match(about, /src="\/assets\/images\/headshot\.jpg"/);
   assert.equal((projects.match(/class="post-card"/g) ?? []).length, 2);
   assert.match(projects, /Shanashma/);
@@ -171,6 +174,40 @@ test("collection-derived archive, RSS, and sitemap include every post", async ()
     assert.match(archive, new RegExp(`href=["']${path.replaceAll("/", "\\/")}["']`));
     assert.ok(feed.includes(absolute), `${path} is missing from RSS`);
     assert.ok(sitemap.includes(absolute), `${path} is missing from sitemap`);
+  }
+});
+
+test("project collection drives homepage, listing, detail routes, and sitemap", async () => {
+  const routes = new Set(contract.routes);
+  const home = await readFile(routeToFile("/"), "utf8");
+  const listing = await readFile(routeToFile("/projects/"), "utf8");
+  const about = await readFile(routeToFile("/about/"), "utf8");
+  const sitemap = await readFile(routeToFile("/sitemap.xml"), "utf8");
+
+  for (const slug of await projectSlugs()) {
+    const route = `/projects/${slug}/`;
+    const absolute = `${SITE_ORIGIN}${route}`;
+    assert.equal(routes.has(route), true, `${route} is missing from the URL contract`);
+    assert.ok(home.includes(`href="${route}"`), `${route} is missing from the homepage`);
+    assert.ok(listing.includes(`href="${route}"`), `${route} is missing from the project listing`);
+    assert.ok(about.includes(`href="${route}"`), `${route} is missing from the About page`);
+    assert.ok(sitemap.includes(absolute), `${route} is missing from the sitemap`);
+    assert.equal(await isFile(routeToFile(route)), true, `${route} was not generated`);
+  }
+});
+
+test("header stays sticky and footer exposes profile icons", async () => {
+  const css = await readFile(join(PROJECT_ROOT, "public/assets/css/site.css"), "utf8");
+  assert.match(css, /\.top-bar\{[^}]*position:sticky;[^}]*top:0;/);
+
+  const htmlFiles = await findHtmlFiles(ROOT);
+  for (const file of htmlFiles) {
+    const html = await readFile(file, "utf8");
+    const footer = html.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/)?.[1];
+    assert.ok(footer, `${fileToRoute(file)} is missing the shared footer`);
+    for (const platform of ["linkedin", "twitter", "github", "email", "resume"]) {
+      assert.match(footer, new RegExp(`data-platform="${platform}"`));
+    }
   }
 });
 

@@ -1,8 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { getProjects, projectUrl } from "../lib/projects";
 
 const description =
   "Projects by Niketan Rane—developer tools and practical software built to improve everyday workflows.";
+const projects = await getProjects();
 ---
 
 <BaseLayout title="Projects - Niketan Rane" description={description}>
@@ -15,42 +17,29 @@ const description =
     </p>
 
     <div class="posts-list">
-      <article class="post-card">
-        <a
-          href="https://github.com/niketansrane/shanashma"
-          class="post-link"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <div class="post-meta">
-            <span class="post-category-badge technical">Developer tooling</span>
-          </div>
-          <h2 class="post-title">Shanashma</h2>
-          <p class="post-excerpt">
-            A Claude Code plugin marketplace. Its first plugin, ado-flow, brings
-            Azure DevOps work items, pull requests, and pipelines into the
-            terminal.
-          </p>
-        </a>
-      </article>
-
-      <article class="post-card">
-        <a
-          href="https://github.com/niketansrane/movie-ratings-extension"
-          class="post-link"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <div class="post-meta">
-            <span class="post-category-badge technical">Browser extension</span>
-          </div>
-          <h2 class="post-title">Netflix Ratings Overlay</h2>
-          <p class="post-excerpt">
-            A Chrome extension that displays IMDb and Rotten Tomatoes ratings on
-            Netflix posters, with smart title matching and local caching.
-          </p>
-        </a>
-      </article>
+      {
+        projects.map((project) => (
+          <article class="post-card">
+            <a href={projectUrl(project)} class="post-link">
+              <div class="post-meta">
+                <span class="post-category-badge technical">
+                  {project.data.kind}
+                </span>
+                <span class="project-status">
+                  {project.data.status.replaceAll("-", " ")}
+                </span>
+              </div>
+              <h2 class="post-title">{project.data.title}</h2>
+              <p class="post-excerpt">{project.data.description}</p>
+              <div class="post-tags">
+                {project.data.stack.map((technology) => (
+                  <span class="post-tag">{technology}</span>
+                ))}
+              </div>
+            </a>
+          </article>
+        ))
+      }
     </div>
   </div>
 </BaseLayout>

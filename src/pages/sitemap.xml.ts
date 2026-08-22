@@ -1,4 +1,5 @@
 import type { APIContext } from "astro";
+import { getProjects, projectUrl } from "../lib/projects";
 import { getPublishedPosts, machineDate, postUrl } from "../lib/posts";
 
 interface SitemapEntry {
@@ -10,6 +11,7 @@ interface SitemapEntry {
 
 export async function GET(context: APIContext) {
   const posts = await getPublishedPosts();
+  const projects = await getProjects();
   const site = context.site ?? new URL("https://www.niketansrane.com");
   const newestDate = machineDate(posts[0].data.pubDate);
   const entries: SitemapEntry[] = [
@@ -22,6 +24,11 @@ export async function GET(context: APIContext) {
       lastmod: machineDate(post.data.pubDate),
       changefreq: "monthly" as const,
       priority: post.data.category === "personal" ? "0.8" : "0.9",
+    })),
+    ...projects.map((project) => ({
+      path: projectUrl(project),
+      changefreq: "monthly" as const,
+      priority: "0.8",
     })),
   ];
 
