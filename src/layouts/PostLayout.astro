@@ -9,10 +9,20 @@ interface Props {
   readingTime: string;
   tags: string[];
   image?: string;
+  imageAlt?: string;
   mermaid?: boolean;
 }
 
-const { title, description, pubDate, readingTime, tags, image, mermaid = false } = Astro.props;
+const {
+  title,
+  description,
+  pubDate,
+  readingTime,
+  tags,
+  image,
+  imageAlt,
+  mermaid = false,
+} = Astro.props;
 const dateDisplay = new Intl.DateTimeFormat("en-US", {
   month: "long",
   year: "numeric",
@@ -41,6 +51,7 @@ const blogPosting = {
   title={`${title} - Niketan Rane`}
   description={description}
   image={image}
+  imageAlt={imageAlt}
   type="article"
   pubDate={pubDate}
   tags={tags}
@@ -56,7 +67,9 @@ const blogPosting = {
   <article class="post-content">
     <header class="post-header">
       <div class="post-meta">
-        <time datetime={pubDate.toISOString().slice(0, 10)} class="post-date">{dateDisplay}</time>
+        <time datetime={pubDate.toISOString().slice(0, 10)} class="post-date"
+          >{dateDisplay}</time
+        >
         <span class="post-reading-time">{readingTime}</span>
       </div>
       <h1 class="post-title">{title}</h1>

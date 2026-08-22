@@ -10,5 +10,8 @@ export default defineConfig({
     processor: unified({
       remarkPlugins: [remarkMermaid],
     }),
+    shikiConfig: {
+      theme: "github-dark-high-contrast",
+    },
   },
 });

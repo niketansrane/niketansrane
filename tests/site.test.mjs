@@ -219,10 +219,32 @@ test("unused ship skill is removed and social icons are monochrome", async () =>
   assert.match(siteCss, /\.social-links a\{[^}]*color:var\(--text-primary\)/);
 });
 
-test("header stays sticky and footer exposes profile icons", async () => {
+test("header has balanced spacing, compact icons, and a mobile-safe layout", async () => {
   const css = await readFile(join(PROJECT_ROOT, "public/assets/css/site.css"), "utf8");
+  assert.match(css, /\.top-bar\{[^}]*padding:var\(--space-sm\) var\(--space-md\) var\(--space-lg\)/);
   assert.match(css, /\.top-bar\{[^}]*position:sticky;[^}]*top:0;/);
+  assert.match(css, /\.social-links svg\{width:17px;height:17px/);
+  assert.match(css, /\.theme-btn svg\{width:14px;height:14px/);
+  assert.match(css, /\.contact-links > \.social-links\{display:none\}/);
+});
 
+test("code contrast and default social preview metadata are production-ready", async () => {
+  const blogCss = await readFile(join(PROJECT_ROOT, "public/blogs/blog.css"), "utf8");
+  const astroConfig = await readFile(join(PROJECT_ROOT, "astro.config.mjs"), "utf8");
+  const home = await readFile(routeToFile("/"), "utf8");
+  const image = await readFile(join(ROOT, "assets/images/og-image.png"));
+
+  assert.match(blogCss, /\.prose code\s*\{[^}]*color: var\(--accent-strong\)/s);
+  assert.match(astroConfig, /theme: "github-dark-high-contrast"/);
+  assert.equal(image.readUInt32BE(16), 1200);
+  assert.equal(image.readUInt32BE(20), 630);
+  assert.match(home, /property="og:image" content="https:\/\/www\.niketansrane\.com\/assets\/images\/og-image\.png"/);
+  assert.match(home, /property="og:image:width" content="1200"/);
+  assert.match(home, /property="og:image:height" content="630"/);
+  assert.match(home, /name="twitter:image:alt"/);
+});
+
+test("footer exposes profile icons", async () => {
   const htmlFiles = await findHtmlFiles(ROOT);
   for (const file of htmlFiles) {
     const html = await readFile(file, "utf8");
@@ -235,6 +257,11 @@ test("header stays sticky and footer exposes profile icons", async () => {
 });
 
 test("Mermaid markup and runtime are emitted only for diagram articles", async () => {
+  const component = await readFile(join(PROJECT_ROOT, "src/components/Mermaid.astro"), "utf8");
+  assert.match(component, /import\("mermaid"\)/);
+  assert.match(component, /IntersectionObserver/);
+  assert.doesNotMatch(component, /^\s*import mermaid from "mermaid"/m);
+
   const diagramRoutes = new Map([
     ["/blogs/understanding-2-and-1-bash-redirection/", 3],
     ["/blogs/teaching-machines-find-right-reviewers/", 1],
