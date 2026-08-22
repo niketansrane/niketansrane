@@ -7,12 +7,13 @@ interface Props {
   title: string;
   description: string;
   image?: string;
-  type?: "website" | "article";
+  type?: "website" | "article" | "profile";
   pubDate?: Date;
   tags?: string[];
+  noindex?: boolean;
 }
 
-const { title, description, image, type, pubDate, tags } = Astro.props;
+const { title, description, image, type, pubDate, tags, noindex } = Astro.props;
 ---
 
 <!doctype html>
@@ -25,6 +26,7 @@ const { title, description, image, type, pubDate, tags } = Astro.props;
       type={type}
       pubDate={pubDate}
       tags={tags}
+      noindex={noindex}
     />
     <slot name="head" />
   </head>
