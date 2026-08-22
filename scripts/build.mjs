@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Build step: regenerates listing blocks (home, blogs index, sitemap, README)
-// from content/posts.json. Existing post pages are NOT touched.
+// Build step: regenerates the legacy blog index, sitemap, feed, and README
+// from content/posts.json. Astro owns the homepage; post pages are untouched.
 //
 // Each target file declares regions to regenerate using HTML/XML/MD comment
 // markers: <!-- POSTS:START id="<region>" --> ... <!-- POSTS:END id="<region>" -->
@@ -19,6 +19,7 @@ import { dirname, resolve } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
+const PUBLIC_ROOT = resolve(ROOT, "public");
 const CHECK_ONLY = process.argv.includes("--check");
 
 const readJson = async (p) => JSON.parse(await readFile(p, "utf8"));
@@ -60,26 +61,6 @@ function replaceRegion(source, id, newInner) {
 }
 
 // --- Renderers --------------------------------------------------------------
-
-function renderHomeCard(post, indent) {
-  const pad = " ".repeat(indent);
-  const title = post.titleHome ?? post.title;
-  const excerpt = post.excerptHome ?? post.excerpt;
-  return [
-    `${pad}<article class="blog-preview">`,
-    `${pad}    <a href="blogs/${post.path}/" class="blog-preview-link">`,
-    `${pad}        <div class="blog-meta">`,
-    `${pad}            <time datetime="${post.datetime}" class="blog-date">${escapeHtml(post.dateDisplay)}</time>`,
-    `${pad}            <span class="blog-reading-time">${escapeHtml(post.readingTime)}</span>`,
-    `${pad}        </div>`,
-    `${pad}        <h3>${escapeHtml(title)}</h3>`,
-    `${pad}        <p class="blog-excerpt">`,
-    `${pad}            ${escapeHtml(excerpt)}`,
-    `${pad}        </p>`,
-    `${pad}    </a>`,
-    `${pad}</article>`,
-  ].join("\n");
-}
 
 function renderBlogsCard(post, indent) {
   const pad = " ".repeat(indent);
@@ -187,8 +168,8 @@ async function main() {
   // Validate each post folder exists so we never publish a dead link.
   const missing = [];
   for (const p of posts) {
-    const idx = resolve(ROOT, "blogs", p.path, "index.html");
-    if (!existsSync(idx)) missing.push(`blogs/${p.path}/index.html`);
+    const idx = resolve(PUBLIC_ROOT, "blogs", p.path, "index.html");
+    if (!existsSync(idx)) missing.push(`public/blogs/${p.path}/index.html`);
   }
   if (missing.length) {
     throw new Error(
@@ -198,19 +179,15 @@ async function main() {
 
   console.log(`Building from ${posts.length} posts...`);
 
-  const homeSrc = await readFile(resolve(ROOT, "index.html"), "utf8");
-  const blogsSrc = await readFile(resolve(ROOT, "blogs/index.html"), "utf8");
-  const sitemapSrc = await readFile(resolve(ROOT, "sitemap.xml"), "utf8");
-  const feedSrc = await readFile(resolve(ROOT, "feed.xml"), "utf8");
+  const blogsSrc = await readFile(resolve(PUBLIC_ROOT, "blogs/index.html"), "utf8");
+  const sitemapSrc = await readFile(resolve(PUBLIC_ROOT, "sitemap.xml"), "utf8");
+  const feedSrc = await readFile(resolve(PUBLIC_ROOT, "feed.xml"), "utf8");
 
-  const homeIndent = getIndent(homeSrc, "home-articles");
   const blogsIndent = getIndent(blogsSrc, "post-cards");
   const sitemapIndent = getIndent(sitemapSrc, "post-urls");
   const feedItemsIndent = getIndent(feedSrc, "feed-items");
   const feedLastBuildIndent = getIndent(feedSrc, "feed-lastbuild");
 
-  // The homepage is an overview; the complete archive remains at /blogs/.
-  const homeCards = posts.slice(0, 3).map((p) => renderHomeCard(p, homeIndent)).join("\n\n");
   const blogsCards = posts.map((p) => renderBlogsCard(p, blogsIndent)).join("\n\n");
   const sitemapEntries = renderSitemapEntries(posts, sitemapIndent);
   const feedItems = renderFeedItems(posts, feedItemsIndent);
@@ -218,16 +195,13 @@ async function main() {
   const readmeList = renderReadmeList(posts);
 
   let anyChanged = false;
-  anyChanged = (await processFile("index.html", [
-    { id: "home-articles", content: homeCards },
-  ])) || anyChanged;
-  anyChanged = (await processFile("blogs/index.html", [
+  anyChanged = (await processFile("public/blogs/index.html", [
     { id: "post-cards", content: blogsCards },
   ])) || anyChanged;
-  anyChanged = (await processFile("sitemap.xml", [
+  anyChanged = (await processFile("public/sitemap.xml", [
     { id: "post-urls", content: sitemapEntries },
   ])) || anyChanged;
-  anyChanged = (await processFile("feed.xml", [
+  anyChanged = (await processFile("public/feed.xml", [
     { id: "feed-lastbuild", content: feedLastBuild },
     { id: "feed-items", content: feedItems },
   ])) || anyChanged;
