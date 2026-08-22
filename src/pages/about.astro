@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { getProjects, projectUrl } from "../lib/projects";
 
+const projects = await getProjects();
 const description =
   "About Niketan Rane - Senior Software Engineer at Microsoft with 8+ years building AI-powered developer tools, ML systems, and event-driven architectures.";
 ---
@@ -172,32 +174,22 @@ const description =
 
     <h2>Projects</h2>
 
-    <div class="experience-item">
-      <div class="item-header">
-        <h3 class="item-title">
-          <a
-            href="https://github.com/niketansrane/movie-ratings-extension"
-            target="_blank"
-            rel="noopener noreferrer">Netflix Ratings Overlay</a
-          >
-        </h3>
-        <div class="item-date">Chrome Extension</div>
-      </div>
-      <ul class="item-description">
-        <li>
-          Chrome extension that displays IMDb and Rotten Tomatoes ratings
-          directly on Netflix movie and TV show posters on hover.
-        </li>
-        <li>
-          Built with Manifest V3 architecture, OMDb API integration, smart title
-          matching with scoring, and local caching (7-day TTL).
-        </li>
-        <li>
-          Supports both hero banners and poster cards; uses debounced hover
-          detection, floating overlay positioning, and SPA navigation handling.
-        </li>
-      </ul>
-    </div>
+    {
+      projects.map((project) => (
+        <div class="experience-item">
+          <div class="item-header">
+            <h3 class="item-title">
+              <a href={projectUrl(project)}>{project.data.title}</a>
+            </h3>
+            <div class="item-date">{project.data.kind}</div>
+          </div>
+          <ul class="item-description">
+            <li>{project.data.description}</li>
+            <li>{project.data.stack.join(" · ")}</li>
+          </ul>
+        </div>
+      ))
+    }
 
     <h2>Education</h2>
 

@@ -20,4 +20,21 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { posts };
+const projects = defineCollection({
+  loader: glob({ base: "./src/content/projects", pattern: "**/*.{md,mdx}" }),
+  schema: z.object({
+    slug: z.string(),
+    title: z.string(),
+    description: z.string(),
+    kind: z.string(),
+    stack: z.array(z.string()).default([]),
+    repository: z.string().url(),
+    status: z.enum(["active", "archived", "work-in-progress"]).default("active"),
+    featured: z.boolean().default(false),
+    order: z.number().default(0),
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
+  }),
+});
+
+export const collections = { posts, projects };

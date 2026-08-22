@@ -370,6 +370,25 @@
     margin: var(--space-md) 0;
 }
 
+/* Project pages */
+.project-description {
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.7;
+    margin: var(--space-sm) 0 0;
+}
+
+.project-status {
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.project-repository {
+    margin-top: var(--space-lg);
+}
+
 /* Post footer */
 .post-footer {
     margin-top: var(--space-xl);
