@@ -9,6 +9,7 @@
 //     [--date-display "July 2026"] [--lastmod 2026-07-15] \
 //     [--path optional/path/override] [--tags "AI, Developer Experience"]
 //     [--image /assets/images/cover.png] [--image-alt "Cover description"]
+//     [--mermaid]
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -102,6 +103,7 @@ const frontmatter = [
   tags.length ? `tags:\n${tags.map((tag) => `  - ${JSON.stringify(tag)}`).join("\n")}` : "tags: []",
   ...(args.image ? [`image: ${JSON.stringify(args.image)}`] : []),
   ...(args["image-alt"] ? [`imageAlt: ${JSON.stringify(args["image-alt"])}`] : []),
+  ...(args.mermaid ? ["mermaid: true"] : []),
   "draft: false",
   "---",
   "",

@@ -1,4 +1,5 @@
 ---
+import Mermaid from "../components/Mermaid.astro";
 import BaseLayout from "./BaseLayout.astro";
 
 interface Props {
@@ -8,9 +9,10 @@ interface Props {
   readingTime: string;
   tags: string[];
   image?: string;
+  mermaid?: boolean;
 }
 
-const { title, description, pubDate, readingTime, tags, image } = Astro.props;
+const { title, description, pubDate, readingTime, tags, image, mermaid = false } = Astro.props;
 const dateDisplay = new Intl.DateTimeFormat("en-US", {
   month: "long",
   year: "numeric",
@@ -71,4 +73,5 @@ const blogPosting = {
       <a href="/blogs/" class="back-link">&larr; Writing</a>
     </footer>
   </article>
+  {mermaid && <Mermaid />}
 </BaseLayout>
