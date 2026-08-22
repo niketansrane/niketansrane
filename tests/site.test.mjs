@@ -244,6 +244,23 @@ test("code contrast and default social preview metadata are production-ready", a
   assert.match(home, /name="twitter:image:alt"/);
 });
 
+test("browser and touch icons use the custom NR logo", async () => {
+  const home = await readFile(routeToFile("/"), "utf8");
+  const icons = new Map([
+    ["favicon-16x16.png", 16],
+    ["favicon-32x32.png", 32],
+    ["favicon-48x48.png", 48],
+    ["apple-touch-icon.png", 180],
+  ]);
+
+  for (const [file, expectedSize] of icons) {
+    const image = await readFile(join(ROOT, file));
+    assert.equal(image.readUInt32BE(16), expectedSize, `${file} has the wrong width`);
+    assert.equal(image.readUInt32BE(20), expectedSize, `${file} has the wrong height`);
+    assert.ok(home.includes(`href="/${file}"`), `${file} is missing from the document head`);
+  }
+});
+
 test("footer exposes profile icons", async () => {
   const htmlFiles = await findHtmlFiles(ROOT);
   for (const file of htmlFiles) {
