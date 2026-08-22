@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// Scaffolds a new blog post: creates public/blogs/<path>/index.html from
-// the legacy template, adds an entry to content/posts.json, and regenerates listings.
+// Scaffolds a new Astro Markdown post, adds its listing metadata to
+// content/posts.json, and regenerates the legacy indexes.
 //
 // Usage:
 //   npm run new-post -- --slug my-post --title "My Post" \
 //     --excerpt "Short summary." --reading "5 min read" \
 //     [--category technical|personal] [--datetime 2026-07] \
 //     [--date-display "July 2026"] [--lastmod 2026-07-15] \
-//     [--path optional/path/override]
+//     [--path optional/path/override] [--tags "AI, Developer Experience"]
+//     [--image /assets/images/cover.png] [--image-alt "Cover description"]
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -75,34 +76,42 @@ const post = {
   excerpt: args.excerpt,
 };
 
-const postDir = resolve(PUBLIC_ROOT, "blogs", path);
-const postIndex = resolve(postDir, "index.html");
-if (existsSync(postIndex)) {
-  console.error(`Refusing to overwrite existing file: public/blogs/${path}/index.html`);
+const pathParts = path.split("/");
+const fileName = pathParts.pop();
+const contentDir = resolve(ROOT, "src/content/posts", ...pathParts);
+const postFile = resolve(contentDir, `${fileName}.md`);
+const postMdxFile = resolve(contentDir, `${fileName}.mdx`);
+const legacyFile = resolve(PUBLIC_ROOT, "blogs", path, "index.html");
+if (existsSync(postFile) || existsSync(postMdxFile) || existsSync(legacyFile)) {
+  console.error(`Refusing to overwrite existing post route: /blogs/${path}/`);
   process.exit(1);
 }
 
-// Compute relative paths back to root and blogs/ from the post page.
-const depth = path.split("/").length; // post lives at blogs/<path>/index.html
-const rootRel = "../".repeat(depth + 1); // includes the blogs segment
-const blogsRel = "../".repeat(depth);
+const tags = String(args.tags || args.keywords || "")
+  .split(",")
+  .map((tag) => tag.trim())
+  .filter(Boolean);
+const frontmatter = [
+  "---",
+  `slug: ${JSON.stringify(post.path)}`,
+  `title: ${JSON.stringify(post.title)}`,
+  `description: ${JSON.stringify(post.excerpt)}`,
+  `pubDate: ${post.lastmod}`,
+  `readingTime: ${JSON.stringify(post.readingTime)}`,
+  `category: ${post.category}`,
+  tags.length ? `tags:\n${tags.map((tag) => `  - ${JSON.stringify(tag)}`).join("\n")}` : "tags: []",
+  ...(args.image ? [`image: ${JSON.stringify(args.image)}`] : []),
+  ...(args["image-alt"] ? [`imageAlt: ${JSON.stringify(args["image-alt"])}`] : []),
+  "draft: false",
+  "---",
+  "",
+  "Write the article here.",
+  "",
+].join("\n");
 
-const template = await readFile(resolve(ROOT, "templates/post.html"), "utf8");
-const rendered = template
-  .replaceAll("{{title}}", escapeAttr(post.title))
-  .replaceAll("{{description}}", escapeAttr(post.excerpt))
-  .replaceAll("{{keywords}}", escapeAttr(args.keywords || ""))
-  .replaceAll("{{path}}", post.path)
-  .replaceAll("{{publishedDate}}", post.lastmod)
-  .replaceAll("{{datetime}}", post.datetime)
-  .replaceAll("{{dateDisplay}}", escapeAttr(post.dateDisplay))
-  .replaceAll("{{readingTime}}", escapeAttr(post.readingTime))
-  .replaceAll("{{rootRel}}", rootRel)
-  .replaceAll("{{blogsRel}}", blogsRel);
-
-await mkdir(postDir, { recursive: true });
-await writeFile(postIndex, rendered, "utf8");
-console.log(`Created public/blogs/${path}/index.html`);
+await mkdir(contentDir, { recursive: true });
+await writeFile(postFile, frontmatter, "utf8");
+console.log(`Created ${postFile.slice(ROOT.length + 1)}`);
 
 // Insert into content/posts.json at the top (newest first).
 const postsPath = resolve(ROOT, "content/posts.json");
@@ -121,7 +130,3 @@ const result = spawnSync(process.execPath, [resolve(__dirname, "build.mjs")], {
   cwd: ROOT,
 });
 process.exit(result.status ?? 0);
-
-function escapeAttr(s) {
-  return String(s).replaceAll('"', "&quot;");
-}

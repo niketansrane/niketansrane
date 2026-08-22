@@ -165,15 +165,20 @@ async function main() {
     throw new Error("content/posts.json has no posts.");
   }
 
-  // Validate each post folder exists so we never publish a dead link.
+  // A post may still be a legacy public HTML file or may have migrated to
+  // Astro's validated content collection. Either source must exist.
   const missing = [];
   for (const p of posts) {
-    const idx = resolve(PUBLIC_ROOT, "blogs", p.path, "index.html");
-    if (!existsSync(idx)) missing.push(`public/blogs/${p.path}/index.html`);
+    const legacyHtml = resolve(PUBLIC_ROOT, "blogs", p.path, "index.html");
+    const astroMarkdown = resolve(ROOT, "src/content/posts", `${p.path}.md`);
+    const astroMdx = resolve(ROOT, "src/content/posts", `${p.path}.mdx`);
+    if (![legacyHtml, astroMarkdown, astroMdx].some(existsSync)) {
+      missing.push(`/blogs/${p.path}/`);
+    }
   }
   if (missing.length) {
     throw new Error(
-      `Missing post pages — build would publish broken links:\n  - ${missing.join("\n  - ")}`
+      `Missing post sources — build would publish broken links:\n  - ${missing.join("\n  - ")}`
     );
   }
 
