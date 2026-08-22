@@ -17,13 +17,7 @@ If you want to talk Developer Experience, AI for developer productivity or crick
 - Event-driven architectures
 
 📝 **Recent Writing**
-<!-- POSTS:START id="recent-writing" -->
-- [Understanding 2>&1 in 3 Minutes](https://www.niketansrane.com/blogs/understanding-2-and-1-bash-redirection/) - Breaking down what command > output.log 2>&1 actually means—file descriptors, stdout vs stderr, and useful patterns like splitting streams and /dev/null
-- [The Workflow I've Settled On for AI-Assisted Development](https://www.niketansrane.com/blogs/workflow-ai-assisted-development/) - Using Copilot as a sounding board, separating data from presentation, and turning successful workflows into reusable skills—how AI changed the way I think, not just how I write code
-- [Returning to Myself](https://www.niketansrane.com/blogs/personal/returning-to-myself/) - A visit back home after two years, rediscovering the people who shaped me, the gestures that feel bigger with age, and a sense of belonging I had almost forgotten
-- [Shanashma - A Claude Code Plugin Marketplace for Azure DevOps](https://www.niketansrane.com/blogs/shanashma-claude-code-plugin-azure-devops/) - Building a Claude Code plugin with persistent configuration to solve the multi-project Azure DevOps workflow problem, packaged as a shareable plugin marketplace
-- [Building a Claude Agent for Continuous Codebase Improvement](https://www.niketansrane.com/blogs/claude-agent-continuous-codebase-improvement/) - Building a Claude sub-agent workflow to continuously analyze and improve codebases with small, incremental changes—using a finder, implementer, and reviewer pattern
-<!-- POSTS:END id="recent-writing" -->
+- Browse the latest articles at [niketansrane.com/blogs](https://www.niketansrane.com/blogs/).
 
 🛠️ **Projects**
 - [Shanashma](https://github.com/niketansrane/shanashma) — A Claude Code plugin marketplace. Ships with ado-flow, a plugin that brings Azure DevOps workflows (work items, PRs, pipelines) into your terminal.
@@ -42,7 +36,7 @@ If you want to talk Developer Experience, AI for developer productivity or crick
 
 This repository is my personal website—a minimalist, Ubuntu-inspired blog where I write about developer productivity, authentication systems, machine learning, and building tools that make engineers' lives easier.
 
-The site is being migrated incrementally to [Astro](https://astro.build). Astro renders the homepage from `src/` while unchanged legacy pages live in `public/`; `npm run build` combines both into the deployable `dist/` directory.
+The site is built with [Astro](https://astro.build). Markdown frontmatter is the single source for article pages, the homepage, Writing archive, RSS feed, and sitemap. Static assets and unchanged standalone pages live in `public/`; `npm run build` combines everything into the deployable `dist/` directory.
 
 **Live at**: [niketansrane.com](https://www.niketansrane.com)
 
@@ -51,7 +45,7 @@ The site is being migrated incrementally to [Astro](https://astro.build). Astro 
 ```sh
 npm install       # install Astro
 npm run dev       # development server at http://localhost:4321
-npm run build     # generate legacy listings and build dist/
+npm run build     # validate content and build dist/
 npm run preview   # serve the production build locally
 npm run verify    # build and test the deployable output
 ```
@@ -73,10 +67,10 @@ A Remark plugin preserves those definitions during the build, and a browser-side
 
 ### Authoring a new post
 
-New articles are Markdown files in Astro's validated `posts` content collection. During the incremental migration, `content/posts.json` still supplies shared listing metadata for the homepage, legacy blog index, sitemap, RSS feed, and README. Never edit generated listings by hand.
+Articles are Markdown files in Astro's validated `posts` content collection. Their frontmatter drives every article listing and discovery artifact, so metadata is authored only once.
 
 ```sh
-# Scaffold a validated src/content/posts/<slug>.md article + listing metadata
+# Scaffold a validated article and add its permanent URL contract
 npm run new-post -- \
   --slug my-post-slug \
   --title "My Post Title" \
@@ -89,14 +83,11 @@ npm run new-post -- \
 
 # Edit src/content/posts/<slug>.md to write the post
 
-# After changing post metadata, generate and build the site
-npm run build
-
-# CI-friendly source drift check
-npm run check
+# Build and run the full compatibility suite
+npm run verify
 ```
 
-The build refuses to run if a post listed in `posts.json` has neither a migrated Markdown source nor a legacy HTML page—broken links cannot ship. Astro also validates Markdown frontmatter against `src/content.config.ts`.
+Astro validates every article's frontmatter against `src/content.config.ts`. The scaffold also records each new route in `tests/public-routes.json`, making its URL part of the backward-compatibility contract.
 
 ### Verifying public URLs
 
