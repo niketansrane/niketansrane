@@ -196,6 +196,19 @@ test("project collection drives homepage, listing, detail routes, and sitemap", 
   }
 });
 
+test("light theme uses the warm Ubuntu palette", async () => {
+  const css = await readFile(join(PROJECT_ROOT, "public/assets/css/base.css"), "utf8");
+  for (const declaration of [
+    "--bg-primary: #fffaf5",
+    "--bg-secondary: #f7eee7",
+    "--text-primary: #2b2521",
+    "--text-secondary: #62574f",
+    "--accent-strong: #A53E12",
+  ]) {
+    assert.ok(css.includes(declaration), `missing light-theme token: ${declaration}`);
+  }
+});
+
 test("header stays sticky and footer exposes profile icons", async () => {
   const css = await readFile(join(PROJECT_ROOT, "public/assets/css/site.css"), "utf8");
   assert.match(css, /\.top-bar\{[^}]*position:sticky;[^}]*top:0;/);
