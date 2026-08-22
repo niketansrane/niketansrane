@@ -36,7 +36,7 @@ If you want to talk Developer Experience, AI for developer productivity or crick
 
 This repository is my personal website—a minimalist, Ubuntu-inspired blog where I write about developer productivity, authentication systems, machine learning, and building tools that make engineers' lives easier.
 
-The site is built with [Astro](https://astro.build). Markdown frontmatter is the single source for article pages, the homepage, Writing archive, RSS feed, and sitemap. Static assets and unchanged standalone pages live in `public/`; `npm run build` combines everything into the deployable `dist/` directory.
+The site is built with [Astro](https://astro.build). Markdown frontmatter is the single source for article pages, the homepage, Writing archive, RSS feed, and sitemap. All routes use shared Astro layouts and components; `public/` contains only passthrough assets such as CSS, images, scripts, and `robots.txt`. `npm run build` combines everything into the deployable `dist/` directory.
 
 **Live at**: [niketansrane.com](https://www.niketansrane.com)
 

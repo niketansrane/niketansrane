@@ -1,0 +1,56 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const description =
+  "Projects by Niketan Rane—developer tools and practical software built to improve everyday workflows.";
+---
+
+<BaseLayout title="Projects - Niketan Rane" description={description}>
+  <link slot="head" rel="stylesheet" href="/blogs/blog.css" />
+  <div class="blog-main">
+    <h1 class="blog-title">Projects</h1>
+    <p class="blog-subtitle">
+      Tools I have built to solve problems in developer workflows and everyday
+      browsing.
+    </p>
+
+    <div class="posts-list">
+      <article class="post-card">
+        <a
+          href="https://github.com/niketansrane/shanashma"
+          class="post-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="post-meta">
+            <span class="post-category-badge technical">Developer tooling</span>
+          </div>
+          <h2 class="post-title">Shanashma</h2>
+          <p class="post-excerpt">
+            A Claude Code plugin marketplace. Its first plugin, ado-flow, brings
+            Azure DevOps work items, pull requests, and pipelines into the
+            terminal.
+          </p>
+        </a>
+      </article>
+
+      <article class="post-card">
+        <a
+          href="https://github.com/niketansrane/movie-ratings-extension"
+          class="post-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="post-meta">
+            <span class="post-category-badge technical">Browser extension</span>
+          </div>
+          <h2 class="post-title">Netflix Ratings Overlay</h2>
+          <p class="post-excerpt">
+            A Chrome extension that displays IMDb and Rotten Tomatoes ratings on
+            Netflix posters, with smart title matching and local caching.
+          </p>
+        </a>
+      </article>
+    </div>
+  </div>
+</BaseLayout>
