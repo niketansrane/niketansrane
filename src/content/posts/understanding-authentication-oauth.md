@@ -2,6 +2,8 @@
 slug: "understanding-authentication-oauth"
 title: "Understanding Authentication: A Simple Dive into OAuth 2.0"
 description: "Explore how authentication works from basic password-based login to modern, secure methods like OAuth 2.0. A practical guide with code examples for building secure authentication."
+excerpt: "Explore how authentication works—from basic password-based login to modern, secure methods like OpenID Connect—through the lens of a simple library app."
+excerptHome: "Explore how authentication works from basic password-based login to modern, secure methods like OpenID Connect."
 pubDate: 2025-08-01
 readingTime: "4 min read"
 category: technical

@@ -1,0 +1,74 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { displayMonth, getPublishedPosts, machineDate, postUrl } from "../../lib/posts";
+
+const posts = await getPublishedPosts();
+const description =
+  "Blog articles by Niketan Rane on authentication, machine learning, developer productivity, and building better software systems.";
+---
+
+<BaseLayout title="Articles - Niketan Rane" description={description}>
+  <link slot="head" rel="stylesheet" href="/blogs/blog.css" />
+
+  <div class="blog-main">
+    <h1 class="blog-title">Articles</h1>
+
+    <div class="category-tabs" aria-label="Filter articles by category">
+      <button type="button" class="category-tab active" data-filter="all">All</button>
+      <button type="button" class="category-tab" data-filter="technical">Technical</button>
+      <button type="button" class="category-tab" data-filter="personal">Personal</button>
+    </div>
+
+    <div class="posts-list">
+      {
+        posts.map((post) => {
+          const categoryLabel =
+            post.data.category[0].toUpperCase() + post.data.category.slice(1);
+          return (
+            <article class="post-card" data-category={post.data.category}>
+              <a href={postUrl(post)} class="post-link">
+                <div class="post-meta">
+                  <time datetime={machineDate(post.data.pubDate)} class="post-date">
+                    {displayMonth(post.data.pubDate)}
+                  </time>
+                  <span class="post-reading-time">{post.data.readingTime}</span>
+                  <span class:list={["post-category-badge", post.data.category]}>
+                    {categoryLabel}
+                  </span>
+                </div>
+                <h2 class="post-title">{post.data.title}</h2>
+                <p class="post-excerpt">{post.data.excerpt}</p>
+              </a>
+            </article>
+          );
+        })
+      }
+    </div>
+
+    <p class="no-posts-message" aria-live="polite">No posts in this category yet.</p>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const tabs = document.querySelectorAll('.category-tab');
+      const posts = document.querySelectorAll('.post-card');
+      const noPostsMessage = document.querySelector('.no-posts-message');
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const filter = tab.getAttribute('data-filter');
+          tabs.forEach((item) => item.classList.remove('active'));
+          tab.classList.add('active');
+
+          let visibleCount = 0;
+          posts.forEach((post) => {
+            const visible = filter === 'all' || post.getAttribute('data-category') === filter;
+            post.classList.toggle('hidden', !visible);
+            if (visible) visibleCount++;
+          });
+          noPostsMessage?.classList.toggle('visible', visibleCount === 0);
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

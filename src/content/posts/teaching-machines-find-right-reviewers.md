@@ -2,6 +2,8 @@
 slug: "teaching-machines-find-right-reviewers"
 title: "Teaching Machines to Find the Right Reviewers"
 description: "Building a machine learning recommendation system to intelligently assign code reviewers based on historical patterns, expertise, and context. A deep dive into ML-powered developer tools."
+excerpt: "Building a machine learning recommendation system to intelligently assign code reviewers based on historical patterns, expertise, and context—moving beyond static path-based rules."
+excerptHome: "Building a machine learning recommendation system to intelligently assign code reviewers based on historical patterns, expertise, and context."
 pubDate: 2025-10-01
 readingTime: "9 min read"
 category: technical

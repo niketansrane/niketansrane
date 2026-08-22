@@ -32,15 +32,34 @@ async function isFile(path) {
   }
 }
 
-async function findHtmlFiles(directory) {
+async function findFiles(directory, extension) {
   const files = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     if ([".git", "node_modules", "templates", "tests"].includes(entry.name)) continue;
     const path = join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...(await findHtmlFiles(path)));
-    if (entry.isFile() && entry.name.endsWith(".html")) files.push(path);
+    if (entry.isDirectory()) files.push(...(await findFiles(path, extension)));
+    if (entry.isFile() && entry.name.endsWith(extension)) files.push(path);
   }
   return files;
+}
+
+const findHtmlFiles = (directory) => findFiles(directory, ".html");
+const findMarkdownFiles = async (directory) => [
+  ...(await findFiles(directory, ".md")),
+  ...(await findFiles(directory, ".mdx")),
+];
+
+async function markdownSlugs() {
+  const directory = join(PROJECT_ROOT, "src/content/posts");
+  const files = await findMarkdownFiles(directory);
+  return Promise.all(
+    files.map(async (file) => {
+      const source = await readFile(file, "utf8");
+      const slug = source.match(/^slug:\s*["']?([^"'\r\n]+)["']?\s*$/m)?.[1];
+      assert.ok(slug, `${relative(PROJECT_ROOT, file)} is missing frontmatter slug`);
+      return slug;
+    }),
+  );
 }
 
 function fileToRoute(file) {
@@ -87,14 +106,10 @@ test("every backward-compatible public URL maps to a deployable file", async (t)
   }
 });
 
-test("every blog post remains part of the public URL contract", async () => {
-  const posts = JSON.parse(
-    await readFile(join(PROJECT_ROOT, "content/posts.json"), "utf8"),
-  ).posts;
+test("every Markdown post remains part of the public URL contract", async () => {
   const routes = new Set(contract.routes);
-
-  for (const post of posts) {
-    const route = `/blogs/${post.path}/`;
+  for (const slug of await markdownSlugs()) {
+    const route = `/blogs/${slug}/`;
     assert.equal(routes.has(route), true, `${route} is missing from tests/public-routes.json`);
   }
 });
@@ -111,16 +126,24 @@ test("the shared header does not render the removed role subtitle", async () => 
   }
 });
 
-test("every post is now an Astro Markdown source without competing legacy HTML", async () => {
-  const posts = JSON.parse(
-    await readFile(join(PROJECT_ROOT, "content/posts.json"), "utf8"),
-  ).posts;
+test("Markdown posts have no competing legacy HTML", async () => {
+  for (const slug of await markdownSlugs()) {
+    const legacy = join(PROJECT_ROOT, "public/blogs", slug, "index.html");
+    assert.equal(await isFile(legacy), false, `legacy HTML still competes with ${slug}`);
+  }
+});
 
-  for (const post of posts) {
-    const markdown = join(PROJECT_ROOT, "src/content/posts", `${post.path}.md`);
-    const legacy = join(PROJECT_ROOT, "public/blogs", post.path, "index.html");
-    assert.equal(await isFile(markdown), true, `missing Markdown source for ${post.path}`);
-    assert.equal(await isFile(legacy), false, `legacy HTML still competes with ${post.path}`);
+test("collection-derived archive, RSS, and sitemap include every post", async () => {
+  const archive = await readFile(routeToFile("/blogs/"), "utf8");
+  const feed = await readFile(routeToFile("/feed.xml"), "utf8");
+  const sitemap = await readFile(routeToFile("/sitemap.xml"), "utf8");
+
+  for (const slug of await markdownSlugs()) {
+    const path = `/blogs/${slug}/`;
+    const absolute = `${SITE_ORIGIN}${path}`;
+    assert.match(archive, new RegExp(`href=["']${path.replaceAll("/", "\\/")}["']`));
+    assert.ok(feed.includes(absolute), `${path} is missing from RSS`);
+    assert.ok(sitemap.includes(absolute), `${path} is missing from sitemap`);
   }
 });
 

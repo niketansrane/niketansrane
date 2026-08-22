@@ -2,6 +2,7 @@
 slug: "personal/returning-to-myself"
 title: "Returning to Myself"
 description: "A visit back home after two years, rediscovering the people who shaped me, the gestures that feel bigger with age, and a sense of belonging I had almost forgotten."
+excerpt: "A visit back home after two years, rediscovering the people who shaped me, the gestures that feel bigger with age, and a sense of belonging I had almost forgotten."
 pubDate: 2026-04-30
 readingTime: "5 min read"
 category: personal

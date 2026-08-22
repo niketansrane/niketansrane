@@ -2,6 +2,7 @@
 slug: "shanashma-claude-code-plugin-azure-devops"
 title: "Shanashma - A Claude Code Plugin Marketplace for Azure DevOps"
 description: "Building Shanashma, a Claude Code plugin marketplace for Azure DevOps. How a persistent configuration plugin solved the multi-project ADO workflow problem."
+excerpt: "Building a Claude Code plugin with persistent configuration to solve the multi-project Azure DevOps workflow problem, packaged as a shareable plugin marketplace."
 pubDate: 2026-02-07
 readingTime: "5 min read"
 category: technical
