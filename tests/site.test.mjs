@@ -209,6 +209,16 @@ test("light theme uses the warm Ubuntu palette", async () => {
   }
 });
 
+test("unused ship skill is removed and social icons are monochrome", async () => {
+  await assert.rejects(stat(join(PROJECT_ROOT, ".github/skills")), { code: "ENOENT" });
+
+  const baseCss = await readFile(join(PROJECT_ROOT, "public/assets/css/base.css"), "utf8");
+  const siteCss = await readFile(join(PROJECT_ROOT, "public/assets/css/site.css"), "utf8");
+  assert.doesNotMatch(baseCss, /--icon-(?:github|linkedin|twitter|email)/);
+  assert.match(siteCss, /\.social-links svg\{[^}]*fill:currentColor/);
+  assert.match(siteCss, /\.social-links a\{[^}]*color:var\(--text-primary\)/);
+});
+
 test("header stays sticky and footer exposes profile icons", async () => {
   const css = await readFile(join(PROJECT_ROOT, "public/assets/css/site.css"), "utf8");
   assert.match(css, /\.top-bar\{[^}]*position:sticky;[^}]*top:0;/);

@@ -14,20 +14,12 @@
 .contact-links a{color:var(--text-secondary);text-decoration:none;display:flex;align-items:center}
 .contact-links a:hover{color:var(--accent)}
 .contact-links svg{width:20px;height:20px}
-.contact-links a[href*="github"] svg{fill:var(--icon-github)}
-.contact-links a[href*="linkedin"] svg{fill:var(--icon-linkedin)}
-.contact-links a[href*="twitter"] svg{fill:var(--icon-twitter)}
-.contact-links a[href*="mailto"] svg path{fill:var(--icon-email)}
 .contact-links .about-link{font-size:13px;color:var(--text-secondary);margin-right:var(--space-sm)}
 .contact-links .about-link[aria-current="page"]{color:var(--accent-strong);font-weight:600}
 .social-links{display:flex;align-items:center;gap:var(--space-md)}
-.social-links a{display:flex;align-items:center;color:var(--text-secondary)}
-.social-links a:hover{color:var(--accent)}
-.social-links svg{width:20px;height:20px}
-.social-links a[data-platform="github"] svg{fill:var(--icon-github)}
-.social-links a[data-platform="linkedin"] svg{fill:var(--icon-linkedin)}
-.social-links a[data-platform="twitter"] svg{fill:var(--icon-twitter)}
-.social-links a[data-platform="email"] svg{fill:var(--icon-email)}
+.social-links a{display:flex;align-items:center;color:var(--text-primary);transition:opacity .15s}
+.social-links a:hover{color:var(--text-primary);opacity:.65}
+.social-links svg{width:20px;height:20px;fill:currentColor}
 .social-links .resume-icon{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* Sections */

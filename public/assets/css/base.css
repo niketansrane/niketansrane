@@ -17,12 +17,6 @@
   --link: #A53E12;
   --shadow-sm: 0 2px 10px rgba(82, 55, 36, 0.07);
 
-  /* Icon colors */
-  --icon-github: #000;
-  --icon-linkedin: #0077B5;
-  --icon-twitter: #000;
-  --icon-email: #C5221F;
-
   /* Spacing */
   --space-xs: 4px;
   --space-sm: 8px;
@@ -49,10 +43,6 @@
   --accent: #E95420; /* 4.77:1 on dark bg - passes AA */
   --accent-strong: #FF6B35; /* 6.14:1 on dark bg */
   --link: #FF6B35;
-  --icon-github: #e0e0e0;
-  --icon-linkedin: #5BA0D0;
-  --icon-twitter: #e0e0e0;
-  --icon-email: #FF6B6B;
   --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.22);
 }
 
@@ -69,10 +59,6 @@
   --accent: #f92672; /* Monokai pink - decorative use (3.93:1 on bg) */
   --accent-strong: #ff79c6; /* Lighter pink for text/focus/active states - 6.23:1 on bg */
   --link: #66d9ef; /* Monokai cyan - 9.01:1 on bg */
-  --icon-github: #f8f8f2;
-  --icon-linkedin: #66d9ef;
-  --icon-twitter: #f8f8f2;
-  --icon-email: #f92672;
   --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.24);
 }
 
