@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const ROOT = resolve(process.env.SITE_OUTPUT_DIR ?? PROJECT_ROOT);
+// Tests inspect the generated deployment artifact, not the authoring source.
+const ROOT = resolve(process.env.SITE_OUTPUT_DIR ?? join(PROJECT_ROOT, "dist"));
 const SITE_ORIGIN = "https://www.niketansrane.com";
 const PLATFORM_PATHS = ["/_vercel/"];
 const contract = JSON.parse(
