@@ -36,6 +36,9 @@
       localStorage.setItem(THEME_KEY, theme);
     } catch(e) {}
 
+    // Rich content such as Mermaid diagrams can redraw for the new palette.
+    document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: theme } }));
+
     // Update button active states
     var buttons = document.querySelectorAll('.theme-btn');
     buttons.forEach(function(btn) {

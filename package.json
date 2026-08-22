@@ -18,6 +18,9 @@
     "verify": "npm run check && npm run build && npm test"
   },
   "dependencies": {
-    "astro": "^7.2.2"
+    "@astrojs/markdown-remark": "^7.2.2",
+    "astro": "^7.2.2",
+    "mermaid": "^11.16.1",
+    "unist-util-visit": "^5.1.0"
   }
 }

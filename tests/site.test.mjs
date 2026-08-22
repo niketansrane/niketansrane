@@ -111,6 +111,43 @@ test("the shared header does not render the removed role subtitle", async () => 
   }
 });
 
+test("every post is now an Astro Markdown source without competing legacy HTML", async () => {
+  const posts = JSON.parse(
+    await readFile(join(PROJECT_ROOT, "content/posts.json"), "utf8"),
+  ).posts;
+
+  for (const post of posts) {
+    const markdown = join(PROJECT_ROOT, "src/content/posts", `${post.path}.md`);
+    const legacy = join(PROJECT_ROOT, "public/blogs", post.path, "index.html");
+    assert.equal(await isFile(markdown), true, `missing Markdown source for ${post.path}`);
+    assert.equal(await isFile(legacy), false, `legacy HTML still competes with ${post.path}`);
+  }
+});
+
+test("Mermaid markup and runtime are emitted only for diagram articles", async () => {
+  const diagramRoutes = new Map([
+    ["/blogs/understanding-2-and-1-bash-redirection/", 3],
+    ["/blogs/teaching-machines-find-right-reviewers/", 1],
+  ]);
+
+  for (const [route, expectedDiagrams] of diagramRoutes) {
+    const html = await readFile(routeToFile(route), "utf8");
+    assert.equal(
+      (html.match(/<pre class="mermaid" data-mermaid/g) ?? []).length,
+      expectedDiagrams,
+      `${route} should preserve its Mermaid definitions`,
+    );
+    assert.match(html, /src="\/_astro\/Mermaid\.astro_[^"]+\.js"/);
+  }
+
+  const ordinaryPost = await readFile(
+    routeToFile("/blogs/workflow-ai-assisted-development/"),
+    "utf8",
+  );
+  assert.doesNotMatch(ordinaryPost, /<pre class="mermaid"/);
+  assert.doesNotMatch(ordinaryPost, /\/_astro\/Mermaid\.astro_/);
+});
+
 test("all internal links and assets in published HTML resolve", async (t) => {
   const htmlFiles = await findHtmlFiles(ROOT);
 

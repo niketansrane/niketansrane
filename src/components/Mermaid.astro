@@ -1,0 +1,53 @@
+---
+// Included only by posts whose validated frontmatter declares mermaid: true.
+---
+
+<script>
+  import mermaid from "mermaid";
+
+  const definitions = new Map<HTMLElement, string>();
+  let renderSequence = 0;
+
+  function currentTheme(): "default" | "dark" {
+    const theme = document.documentElement.getAttribute("data-theme");
+    return theme === "dark" || theme === "sublime" ? "dark" : "default";
+  }
+
+  async function renderMermaid() {
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>("pre.mermaid"));
+    if (nodes.length === 0) return;
+
+    for (const node of nodes) {
+      if (!definitions.has(node)) definitions.set(node, node.textContent ?? "");
+      node.textContent = definitions.get(node) ?? "";
+      node.setAttribute("data-mermaid", "");
+    }
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict",
+      theme: currentTheme(),
+    });
+    // Render independently so one malformed diagram cannot block the others.
+    for (const node of nodes) {
+      try {
+        const id = `mermaid-diagram-${renderSequence++}`;
+        const { svg, bindFunctions } = await mermaid.render(id, definitions.get(node) ?? "");
+        node.innerHTML = svg;
+        bindFunctions?.(node);
+        node.removeAttribute("data-mermaid");
+        node.removeAttribute("data-mermaid-error");
+      } catch (error) {
+        const message =
+          error && typeof error === "object" && "message" in error
+            ? String(error.message)
+            : "Diagram rendering failed";
+        node.setAttribute("data-mermaid-error", message);
+        console.error("Unable to render Mermaid diagram", error);
+      }
+    }
+  }
+
+  void renderMermaid();
+  document.addEventListener("themechange", () => void renderMermaid());
+</script>
