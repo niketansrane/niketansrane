@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import PageLayout from '../layouts/PageLayout.astro';
+import BlogCard from '../components/BlogCard.astro';
+
+const allPosts = await getCollection('blogs');
+// Sort newest first
+const sortedPosts = allPosts.sort((a, b) => b.data.lastmod.localeCompare(a.data.lastmod));
+---
+
+<PageLayout
+  title="Niketan Rane - Software Engineer & Builder"
+  description="Software Engineer at Microsoft building AI-powered developer productivity tools. Writing about authentication, ML systems, and developer experience."
+>
+  <section aria-labelledby="articles-heading">
+    <h2 id="articles-heading">Articles</h2>
+    <div class="posts-list">
+      {sortedPosts.map((post) => (
+        <BlogCard post={post} variant="home" />
+      ))}
+    </div>
+  </section>
+</PageLayout>

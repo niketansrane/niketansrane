@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'blogs'>;
+  variant?: 'home' | 'list';
+}
+
+const { post, variant = 'list' } = Astro.props;
+const category = post.data.category || 'technical';
+const categoryLabel = category.charAt(0).toUpperCase() + category.slice(1);
+const postUrl = `/blogs/${post.slug}/`;
+const title = variant === 'home' ? post.data.title : post.data.title;
+const excerpt = variant === 'home' && post.data.excerptHome ? post.data.excerptHome : post.data.excerpt;
+---
+
+{variant === 'home' ? (
+  <article class="blog-preview">
+    <a href={postUrl} class="blog-preview-link">
+      <div class="blog-meta">
+        <time datetime={post.data.datetime} class="blog-date">{post.data.dateDisplay}</time>
+        <span class="blog-reading-time">{post.data.readingTime}</span>
+      </div>
+      <h3>{title}</h3>
+      <p class="blog-excerpt">{excerpt}</p>
+    </a>
+  </article>
+) : (
+  <article class="post-card" data-category={category}>
+    <a href={postUrl} class="post-link">
+      <div class="post-meta">
+        <time datetime={post.data.datetime} class="post-date">{post.data.dateDisplay}</time>
+        <span class="post-reading-time">{post.data.readingTime}</span>
+        <span class={`post-category-badge ${category}`}>{categoryLabel}</span>
+      </div>
+      <h2 class="post-title">{title}</h2>
+      <p class="post-excerpt">{excerpt}</p>
+    </a>
+  </article>
+)}

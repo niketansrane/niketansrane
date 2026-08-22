@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import BlogPostLayout from '../../layouts/BlogPostLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blogs');
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await post.render();
+---
+
+<BlogPostLayout
+  title={post.data.title}
+  description={post.data.excerpt}
+  datetime={post.data.datetime}
+  dateDisplay={post.data.dateDisplay}
+  lastmod={post.data.lastmod}
+  readingTime={post.data.readingTime}
+  category={post.data.category}
+  tags={post.data.tags}
+>
+  <Content />
+</BlogPostLayout>

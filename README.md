@@ -46,24 +46,33 @@ This repository is my personal website—a minimalist, Ubuntu-inspired blog wher
 
 ### Authoring a new post
 
-`content/posts.json` is the single source of truth for the post list. The home page, blogs index, sitemap, RSS feed (`feed.xml`), and README "Recent Writing" section are regenerated from it between `<!-- POSTS:START -->` / `<!-- POSTS:END -->` markers — never edit those listings by hand.
+Posts are written in MDX files located under `src/content/blogs/` with type-safe frontmatter schemas.
 
 ```sh
-# Scaffold a new post (creates blogs/<slug>/index.html + posts.json entry, then builds)
+# Start local development server with instant Hot Module Reloading
+npm run dev
+
+# Scaffold a new post (creates src/content/blogs/<slug>.mdx with frontmatter)
 npm run new-post -- \
   --slug my-post-slug \
   --title "My Post Title" \
   --excerpt "Short summary used on listings and meta tags." \
   --reading "5 min read" \
-  --category technical    # or "personal" (nests under blogs/personal/<slug>/)
+  --category technical    # or "personal" (nests under src/content/blogs/personal/<slug>.mdx)
 
-# Edit blogs/<slug>/index.html to write the post
-
-# After any change to a post's metadata
+# Build production static output in dist/
 npm run build
 
-# CI-friendly drift check (exits 1 if `npm run build` would change anything)
+# Verify all routes and backward compatibility
+npm run verify
+
+# Type check schemas and Astro files
 npm run check
 ```
 
-The build refuses to run if any post listed in `posts.json` is missing its `index.html` — broken links cannot ship.
+#### Rich Features in MDX
+- **Interactive React Components:** Drop components from `src/components/interactive/` with `<MyWidget client:visible />`
+- **Mermaid Diagrams:** Write ` ```mermaid ` code fences directly in posts
+- **KaTeX Math:** Inline `$E = mc^2$` and display math `$$\sum x_i$$`
+- **Theme Support:** Fully adaptive Dark, Light, and Sublime themes with zero flash on reload
+

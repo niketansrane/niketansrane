@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import '../../styles/blog.css';
+
+const allPosts = await getCollection('blogs');
+const sortedPosts = allPosts.sort((a, b) => b.data.lastmod.localeCompare(a.data.lastmod));
+---
+
+<BaseLayout
+  title="Articles - Niketan Rane"
+  description="Technical and personal writing on developer productivity, AI systems, and machine learning."
+>
+  <div class="blog-wrapper">
+    <Header variant="blog" />
+
+    <main id="main-content" class="blog-main">
+      <h1 class="blog-title">Articles</h1>
+
+      <div class="category-tabs" role="tablist" aria-label="Filter articles by category">
+        <button class="category-tab active" data-filter="all" role="tab" aria-selected="true">All</button>
+        <button class="category-tab" data-filter="technical" role="tab" aria-selected="false">Technical</button>
+        <button class="category-tab" data-filter="personal" role="tab" aria-selected="false">Personal</button>
+      </div>
+
+      <div class="posts-list">
+        {sortedPosts.map((post) => (
+          <BlogCard post={post} variant="list" />
+        ))}
+      </div>
+
+      <div class="no-posts-message" id="no-posts">
+        No articles found in this category.
+      </div>
+    </main>
+
+    <Footer variant="blog" />
+  </div>
+
+  <script is:inline>
+    (function() {
+      const tabs = document.querySelectorAll('.category-tab');
+      const posts = document.querySelectorAll('.post-card');
+      const noPostsMsg = document.getElementById('no-posts');
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => {
+            t.classList.remove('active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.add('active');
+          tab.setAttribute('aria-selected', 'true');
+
+          const filter = tab.getAttribute('data-filter');
+          let visibleCount = 0;
+
+          posts.forEach(post => {
+            const category = post.getAttribute('data-category');
+            if (filter === 'all' || category === filter) {
+              post.classList.remove('hidden');
+              visibleCount++;
+            } else {
+              post.classList.add('hidden');
+            }
+          });
+
+          if (noPostsMsg) {
+            noPostsMsg.classList.toggle('visible', visibleCount === 0);
+          }
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

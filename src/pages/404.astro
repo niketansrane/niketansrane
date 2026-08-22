@@ -1,0 +1,20 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+---
+
+<PageLayout
+  title="Page Not Found - Niketan Rane"
+  description="The page you're looking for doesn't exist. Head back to the homepage or browse the blog."
+>
+  <section class="error-page" aria-labelledby="error-heading">
+    <p class="error-code" aria-hidden="true">404</p>
+    <h2 id="error-heading">This page wandered off.</h2>
+    <p class="error-message">
+      Nothing lives at this URL. It might have been a typo, a stale link, or a post I've since moved. The homepage is the best place to start over.
+    </p>
+    <div class="error-actions">
+      <a href="/" class="btn-primary">Back to home</a>
+      <a href="/blogs/" class="btn-secondary">Read the blog</a>
+    </div>
+  </section>
+</PageLayout>
