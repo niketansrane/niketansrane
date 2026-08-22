@@ -20,6 +20,7 @@
 .contact-links a[href*="twitter"] svg{fill:var(--icon-twitter)}
 .contact-links a[href*="mailto"] svg path{fill:var(--icon-email)}
 .contact-links .about-link{font-size:13px;color:var(--text-secondary);margin-right:var(--space-sm)}
+.contact-links .about-link[aria-current="page"]{color:var(--accent-strong);font-weight:600}
 
 /* Sections */
 section{margin-bottom:var(--space-xl)}
