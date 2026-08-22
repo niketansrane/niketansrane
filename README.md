@@ -58,6 +58,19 @@ npm run verify    # build and test the deployable output
 
 Never edit `dist/` directly—it is recreated by every production build.
 
+### Rich Markdown content
+
+Posts that contain Mermaid diagrams declare `mermaid: true` in frontmatter and use ordinary fenced blocks:
+
+````md
+```mermaid
+flowchart LR
+  Browser --> Server
+```
+````
+
+A Remark plugin preserves those definitions during the build, and a browser-side renderer is loaded only for posts that opt in.
+
 ### Authoring a new post
 
 New articles are Markdown files in Astro's validated `posts` content collection. During the incremental migration, `content/posts.json` still supplies shared listing metadata for the homepage, legacy blog index, sitemap, RSS feed, and README. Never edit generated listings by hand.
@@ -71,6 +84,8 @@ npm run new-post -- \
   --reading "5 min read" \
   --category technical \
   --tags "AI, Developer Experience"
+
+# Add --mermaid when the post contains Mermaid fences
 
 # Edit src/content/posts/<slug>.md to write the post
 
