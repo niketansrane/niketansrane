@@ -1,6 +1,6 @@
 ---
 slug: "evals-for-ai-code-reviewers"
-title: "Evals for an AI Code Reviewer: Building the Benchmark, Keeping It Honest, Catching Regressions"
+title: "Building Trustworthy Evals for AI Code Review"
 description: "A practical playbook for evaluating an LLM agent, from real work on evals for a multi-agent AI code reviewer: building your own benchmark, keeping it honest as things change, and catching regressions in quality and cost."
 excerpt: "What I learned building evals for a multi-agent AI code reviewer: how we built our own benchmark from real pull requests, kept it honest, and used it to catch regressions in quality and cost."
 excerptHome: "A practical playbook for evaluating an LLM agent, from building evals for an AI code reviewer."
