@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 305" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Ubuntu, sans-serif">
+<title id="t">Eight runs of the same code</title>
+<desc id="d">Strip plot: recall of eight runs of the same code on the same 20 PRs, between 63% and 77%. Two runs from the same day scored 72% and 63%. Lines mark the first floor at 70% and the floor from history at 60%.</desc>
+<rect x="0" y="0" width="920" height="305" rx="14" fill="#f7eee7"/>
+<text x="28" y="40" font-size="20" font-weight="700" fill="#2b2521">Eight runs of the same code</text>
+<line x1="80.0" y1="70" x2="80.0" y2="230" stroke="#e4d4c6" stroke-width="1"/>
+<text x="80.0" y="252" font-size="12" fill="#62574f" text-anchor="middle" font-weight="400">55%</text>
+<line x1="236.0" y1="70" x2="236.0" y2="230" stroke="#e4d4c6" stroke-width="1"/>
+<text x="236.0" y="252" font-size="12" fill="#62574f" text-anchor="middle" font-weight="400">60%</text>
+<line x1="392.0" y1="70" x2="392.0" y2="230" stroke="#e4d4c6" stroke-width="1"/>
+<text x="392.0" y="252" font-size="12" fill="#62574f" text-anchor="middle" font-weight="400">65%</text>
+<line x1="548.0" y1="70" x2="548.0" y2="230" stroke="#e4d4c6" stroke-width="1"/>
+<text x="548.0" y="252" font-size="12" fill="#62574f" text-anchor="middle" font-weight="400">70%</text>
+<line x1="704.0" y1="70" x2="704.0" y2="230" stroke="#e4d4c6" stroke-width="1"/>
+<text x="704.0" y="252" font-size="12" fill="#62574f" text-anchor="middle" font-weight="400">75%</text>
+<line x1="860.0" y1="70" x2="860.0" y2="230" stroke="#e4d4c6" stroke-width="1"/>
+<text x="860.0" y="252" font-size="12" fill="#62574f" text-anchor="middle" font-weight="400">80%</text>
+<line x1="548.0" y1="62" x2="548.0" y2="236" stroke="#62574f" stroke-width="2" stroke-dasharray="6 4"/><text x="548.0" y="58" font-size="12" fill="#62574f" text-anchor="middle" font-weight="400">first floor (70%)</text>
+<line x1="236.0" y1="62" x2="236.0" y2="236" stroke="#2e7d5b" stroke-width="2" stroke-dasharray="6 4"/><text x="236.0" y="58" font-size="12" fill="#2e7d5b" text-anchor="middle" font-weight="400">floor from history (60%)</text>
+<circle cx="610.4" cy="120" r="11" fill="#cbb6a4" stroke="#A53E12" stroke-width="1.5"/>
+<circle cx="766.4" cy="150" r="11" fill="#cbb6a4" stroke="#A53E12" stroke-width="1.5"/>
+<circle cx="641.6" cy="105" r="11" fill="#cbb6a4" stroke="#A53E12" stroke-width="1.5"/>
+<circle cx="641.6" cy="150" r="11" fill="#cbb6a4" stroke="#A53E12" stroke-width="1.5"/>
+<circle cx="485.6" cy="150" r="11" fill="#cbb6a4" stroke="#A53E12" stroke-width="1.5"/>
+<circle cx="641.6" cy="195" r="11" fill="#cbb6a4" stroke="#A53E12" stroke-width="1.5"/>
+<circle cx="610.4" cy="195" r="11" fill="#E95420" stroke="#A53E12" stroke-width="1.5"/>
+<circle cx="329.6" cy="150" r="11" fill="#E95420" stroke="#A53E12" stroke-width="1.5"/>
+<text x="329.6" y="185" font-size="13" fill="#A53E12" text-anchor="middle" font-weight="700">same day: 63%</text>
+<text x="610.4" y="228" font-size="13" fill="#A53E12" text-anchor="middle" font-weight="700">same day: 72%</text>
+<text x="80" y="285" font-size="13" fill="#62574f" text-anchor="start" font-weight="400">Each dot is one full run of the same main-branch code on the same 20 planted-bug PRs.</text>
+</svg>

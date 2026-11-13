@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 380" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Ubuntu, sans-serif">
+<title id="t">Planted bugs vs real PRs</title>
+<desc id="d">The same agent found about 64% of planted bugs and about 52% of bugs in real PRs.</desc>
+<rect x="0" y="0" width="620" height="380" rx="14" fill="#f7eee7"/>
+<text x="28" y="40" font-size="20" font-weight="700" fill="#2b2521">Planted bugs vs real PRs</text>
+<line x1="110" y1="330.0" x2="560" y2="330.0" stroke="#e4d4c6" stroke-width="1"/>
+<text x="102" y="335.0" font-size="12" fill="#62574f" text-anchor="end" font-weight="400">0%</text>
+<line x1="110" y1="270.0" x2="560" y2="270.0" stroke="#e4d4c6" stroke-width="1"/>
+<text x="102" y="275.0" font-size="12" fill="#62574f" text-anchor="end" font-weight="400">25%</text>
+<line x1="110" y1="210.0" x2="560" y2="210.0" stroke="#e4d4c6" stroke-width="1"/>
+<text x="102" y="215.0" font-size="12" fill="#62574f" text-anchor="end" font-weight="400">50%</text>
+<line x1="110" y1="150.0" x2="560" y2="150.0" stroke="#e4d4c6" stroke-width="1"/>
+<text x="102" y="155.0" font-size="12" fill="#62574f" text-anchor="end" font-weight="400">75%</text>
+<line x1="110" y1="90.0" x2="560" y2="90.0" stroke="#e4d4c6" stroke-width="1"/>
+<text x="102" y="95.0" font-size="12" fill="#62574f" text-anchor="end" font-weight="400">100%</text>
+<rect x="160" y="176.4" width="120" height="153.6" rx="4" fill="#cbb6a4"/>
+<text x="220" y="166.4" font-size="18" fill="#2b2521" text-anchor="middle" font-weight="700">~64%</text>
+<text x="220" y="354" font-size="14" fill="#2b2521" text-anchor="middle" font-weight="400">Planted bugs</text>
+<rect x="360" y="205.2" width="120" height="124.8" rx="4" fill="#E95420"/>
+<text x="420" y="195.2" font-size="18" fill="#2b2521" text-anchor="middle" font-weight="700">~52%</text>
+<text x="420" y="354" font-size="14" fill="#2b2521" text-anchor="middle" font-weight="400">Real PRs</text>
+</svg>
