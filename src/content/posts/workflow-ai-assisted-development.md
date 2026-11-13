@@ -1,9 +1,9 @@
 ---
 slug: workflow-ai-assisted-development
 title: The Workflow I've Settled On for AI-Assisted Development
-description: The workflow I've settled on for AI-assisted development—using Copilot as a sounding board, separating data from presentation, and turning workflows into reusable skills.
-excerpt: Using Copilot as a sounding board, separating data from presentation, and turning successful workflows into reusable skills—how AI changed the way I think, not just how I write code.
-excerptHome: Using Compound Engineering's Ideate and Brainstorm skills as a sounding board, separating data from presentation, and turning successful workflows into reusable skills—how AI changed the way I think, not just how I write code.
+description: "The workflow I've settled on for AI-assisted development: using Copilot as a sounding board, separating data from presentation, and turning workflows into reusable skills."
+excerpt: Using Copilot as a sounding board, separating data from presentation, and turning successful workflows into reusable skills. AI changed how I think about problems as well as how I write code.
+excerptHome: Using Compound Engineering's Ideate and Brainstorm skills as a sounding board, separating data from presentation, and turning successful workflows into reusable skills. AI changed how I think about problems as well as how I write code.
 pubDate: 2026-06-09
 readingTime: 5 min read
 category: technical
@@ -12,45 +12,45 @@ tags:
   - Copilot
   - Developer Workflow
   - Compound Engineering
-image: /assets/images/workflow-ai-assisted-development-cover.png
-imageAlt: "Hand-drawn illustration of an AI-assisted development workflow: Ideate, Brainstorm, Plan & Break Down, Implement, Automate & Productionize."
+image: "/assets/images/workflow-ai-assisted-development/feature-workflow-poster.png"
+imageAlt: "Diagram of an AI-assisted development workflow: rough idea, Ideate, Brainstorm, split data from UI, mockups, productionize and reusable skills."
 draft: false
 ---
 
 ![Hand-drawn illustration of an AI-assisted development workflow: Ideate, Brainstorm, Plan & Break Down, Implement, Automate & Productionize.](/assets/images/workflow-ai-assisted-development-cover.png)
 
-Whenever I start a new project these days, Copilot is usually involved from day one.
+Whenever I start a new project these days, I usually bring Copilot in from day one.
 
-Like many engineers, I initially approached tools like Copilot and Claude as code generators. During those times, I was yet to see LLMs as an "engineer" and more as "IntelliSense on steroids."
+Like many engineers, I first approached tools like Copilot and Claude as code generators. Back then, I didn't see LLMs as an "engineer" yet. To me they were more like "IntelliSense on steroids."
 
-What I didn't expect was that the biggest productivity gains would come (at least for me) from having a sounding board to bounce ideas off of and get more viewpoints on the work I do.
+I didn't expect that the biggest productivity gains (at least for me) would come from having a sounding board. I bounce ideas off it and get more viewpoints on the work I do.
 
-When I have an idea for a feature, I usually begin with a rough description of the problem and use Compound Engineering's [Ideate skill](https://github.com/EveryInc/compound-engineering-plugin/tree/main/plugins/compound-engineering/skills/ce-ideate) to challenge my assumptions. Most of the time, I end my prompt with, *"Is there a simpler way to think about the problem?"* Most of the time, the first version of the idea isn't the one I end up building, but the back-and-forth helps refine the problem, helps me find critical gaps in my thinking, and forces me to gather more information about the problem.
+<video src="/assets/images/workflow-ai-assisted-development/feature-workflow.mp4" poster="/assets/images/workflow-ai-assisted-development/feature-workflow-poster.png" autoplay loop muted playsinline controls style="width:100%;height:auto;border-radius:8px" aria-label="Animated diagram of one feature moving through the workflow. A rough idea goes to Ideate, which asks for something simpler, and the first idea goes back. Brainstorm turns the refined problem into a plan. The work splits into data and UI. Copilot builds three mockups of the same page, and the steps that worked become Python scripts, CI and reusable skills."></video>
 
-I use Compound Engineering's Ideate skill for this.
+_One illustrative feature, start to finish. Ideate pushes the rough idea toward something simpler, and Brainstorm turns it into a plan. Data and presentation split into separate parts, Copilot builds three mockups of the same page, and the steps that worked become scripts and reusable skills. Timings and the token meter are examples._
 
-Once I feel I understand the problem well enough, I switch to [Brainstorming](https://github.com/EveryInc/compound-engineering-plugin/tree/main/plugins/compound-engineering/skills/ce-brainstorm) (another skill, Brainstorm, but this ends up eating a lot of tokens). I discuss possible approaches, design ideas, and what my short-term and long-term goals might be for implementing this feature.
+When I have an idea for a feature, I usually begin with a rough description of the problem. Then I use Compound Engineering's [Ideate skill](https://github.com/EveryInc/compound-engineering-plugin/tree/main/skills/ce-ideate) to challenge my assumptions. Most of the time, I end my prompt with, *"Is there a simpler way to think about the problem?"* The first version of the idea usually isn't the one I end up building. The back-and-forth refines the problem and helps me find critical gaps in my thinking. It also forces me to gather more information about the problem.
 
-Once I have a plan, I tend to break the project into independent components.
+Once I feel I understand the problem well enough, I switch to [Brainstorm](https://github.com/EveryInc/compound-engineering-plugin/tree/main/skills/ce-brainstorm), another Compound Engineering skill (it ends up eating a lot of tokens, though). With it, I discuss possible approaches, design ideas, and my short-term and long-term goals for the feature.
 
-Recently, I was building a system to provide visibility into our code review process and identify review bottlenecks across engineering teams.
+When I have a plan, I tend to break the project into independent components.
 
-Before writing any UI, I separated the problem into two parts:
+Recently, I worked on a system to give visibility into our code review process and find review bottlenecks across engineering teams.
+
+Before I wrote any UI, I split the problem into two parts:
 
 1. Generating and maintaining the data (data ingestion).
 2. Presenting the data (data visualization).
 
-This separation has become a recurring pattern in almost everything I build. Keeping those concerns separate gives me a lot of flexibility.
+I now use this separation in almost everything I build, because it gives me a lot of flexibility. I can redesign the whole user experience without touching the data pipeline underneath. I can also improve the data processing logic without worrying about breaking the UI.
 
-I can redesign the user experience entirely without touching the underlying data pipeline. Likewise, I can improve the data processing logic without worrying about breaking the UI.
+Most of these systems start as a collection of small Python scripts. They eventually end up as full-fledged, production-ready services (productionizing the scripts takes a small amount of effort, through automation such as CI).
 
-Most of these systems start as a collection of small Python scripts and eventually end up being full-fledged, production-ready services (with a small amount of effort being put into productionizing these scripts via automation such as CI).
+Frontend design is probably where Copilot surprises me the most. I don't come from a frontend background. I often know what information I want to show, but not necessarily the best way to present it. So instead of asking for a specific layout, I usually ask Copilot to generate multiple mockups for the same page.
 
-Frontend design is probably where Copilot surprises me the most. I don't come from a frontend background, which means I often know what information I want to show, but not necessarily the best way to present it. Instead of asking for a specific layout, I usually ask Copilot to generate multiple mockups for the same page.
+The model often proposes layouts I wouldn't have thought of myself. When I compare multiple designs side by side, I have to think about the user experience instead of the implementation details.
 
-The interesting part is that the model often proposes layouts I wouldn't have considered myself. Looking at multiple designs side by side forces me to think about the user experience rather than the implementation details.
-
-For the Review Insights project, this approach led to a dashboard design that was significantly better than my original idea.
+For the Review Insights project, the mockups led to a dashboard design that was much better than my original idea.
 
 Here are some sample layouts I got from Copilot:
 
@@ -60,8 +60,8 @@ Here are some sample layouts I got from Copilot:
 
 <img src="/assets/images/trend-column-coloring.png" alt="Three side-by-side variants of the same reviewer-group trend column — row color from latest month, per-month band, and per-month with a bold current bar — exploring which coloring strategy tells the truth most clearly" loading="lazy" />
 
-As projects mature, I try to turn successful workflows into reusable skills and agents. For example, I have six skills responsible for data population and another focused entirely on visualization.
+As projects mature, I try to turn the workflows that work into reusable skills and agents. For example, I have six skills that populate the data and another one just for visualization.
 
-I spend less time fighting boilerplate and more time thinking about the problem, evaluating alternatives, and refining ideas.
+Overall, I spend less time fighting boilerplate and more time thinking about the problem, evaluating alternatives, and refining ideas.
 
-And even though I sometimes feel scared of AI, I do like how it empowers me to think more and complements me in new areas.
+And even though I sometimes feel scared of AI, I do like how it pushes me to think more and helps me in new areas.

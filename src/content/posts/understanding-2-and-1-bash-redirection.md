@@ -2,7 +2,7 @@
 slug: "understanding-2-and-1-bash-redirection"
 title: "Understanding 2>&1 in 3 Minutes"
 description: "A 3-minute walkthrough of what 2>&1 actually means in bash. File descriptors, stdout vs stderr, the left-to-right gotcha, and useful patterns like /dev/null."
-excerpt: "Breaking down what command > output.log 2>&1 actually means—file descriptors, stdout vs stderr, and useful patterns like splitting streams and /dev/null."
+excerpt: "Breaking down what command > output.log 2>&1 means: file descriptors, stdout vs stderr, and useful patterns like splitting streams and /dev/null."
 pubDate: 2026-06-29
 readingTime: "3 min read"
 category: technical
@@ -11,7 +11,8 @@ tags:
   - "Shell"
   - "Linux"
   - "Command Line"
-image: "/favicon.svg"
+image: "/assets/images/understanding-2-and-1-bash-redirection/redirect-poster.png"
+imageAlt: "Diagram of how command > output.log 2>&1 routes stdout and stderr through the shell's file descriptor table into one log file."
 mermaid: true
 draft: false
 ---
@@ -23,7 +24,11 @@ Every now and then something fails inside the Copilot CLI (or any other agent ha
 command > output.log 2>&1
 ```
 
-I've copied that around for months without really knowing what it meant. I knew it sent the outputs somewhere for the agent to debug. I knew the `2>&1` came into picture only in case something went wrong. Today, while staring at yet another debug-log instruction, I finally sat down to understand it and it is much simpler than it looks.
+I've copied that around for months without really knowing what it meant. I knew it sent the output somewhere for the agent to debug. I knew the `2>&1` only came into the picture when something went wrong. Today I stared at yet another debug-log instruction and finally sat down to understand it. It is much simpler than it looks.
+
+<video src="/assets/images/understanding-2-and-1-bash-redirection/redirect.mp4" poster="/assets/images/understanding-2-and-1-bash-redirection/redirect-poster.png" autoplay loop muted playsinline controls style="width:100%;height:auto;border-radius:8px" aria-label="Animated diagram of output redirection. On the first try, command > output.log sends stdout to the log and the error line to the terminal, so the log has no error. On the second try, 2>&1 points file descriptor 2 at the same file as descriptor 1, and both lines land in output.log."></video>
+
+_An illustrative run. With only `> output.log`, the error goes to the terminal and the log has no error in it. Adding `2>&1` points fd 2 at the same file as fd 1, so both lines land in the log. Output lines are examples._
 
 ## Every program has three standard streams
 
@@ -35,7 +40,7 @@ Before any of the syntax makes sense, you have to know about these three:
 | `1` | stdout | Normal output |
 | `2` | stderr | Error output |
 
-By default, both `stdout` and `stderr` end up printed to your terminal, which is why we don't usually think about them as separate things. Shell treats each stream as file to read/write and map them to numbers. Redirection is really just the shell rewiring which “file” each descriptor points at before your program runs.
+By default, both `stdout` and `stderr` end up printed to your terminal, which is why we don't usually think about them as separate things. The shell treats each stream as a file to read from or write to, and gives each one a number. Redirection is just the shell rewiring which "file" each descriptor points at before your program runs.
 
 ```mermaid
 flowchart LR
@@ -56,7 +61,7 @@ command > output.txt
 command 1> output.txt
 ```
 
-The shell assumes you meant file descriptor `1` (stdout) if you don't say otherwise.
+If you don't name a file descriptor, the shell assumes you meant `1` (stdout).
 
 ```mermaid
 flowchart LR
@@ -65,16 +70,16 @@ flowchart LR
     E["stderr (2)"] --> T[Terminal]
 ```
 
-Notice that stderr is still going to the terminal. The `>` only redirected stdout.
+Notice that stderr still goes to the terminal. The `>` only redirects stdout.
 
-## So what does `2>&1` actually mean?
+## So what does `2>&1` mean?
 
 ```
 2>     Redirect stderr
 &1     ...to wherever stdout is currently going
 ```
 
-So `2>&1` doesn't reference a file at all. It just says: **Make stderr follow stdout.**
+So `2>&1` just says: **make stderr follow stdout.** It doesn't name a file at all.
 
 When you put it all together:
 
@@ -82,7 +87,7 @@ When you put it all together:
 command > output.txt 2>&1
 ```
 
-stdout gets pointed at `output.txt`, and then stderr is told to go to the same place stdout is pointing to. Both end up in the file.
+The shell reads this left to right. First it points stdout at `output.txt`. Then it points stderr at wherever stdout goes at that moment, so both streams end up in the file.
 
 ```mermaid
 flowchart LR
@@ -101,13 +106,13 @@ command 1> output.txt 2> errors.txt
 
 ## And if you don't care about the output at all
 
-Linux has a special file called `/dev/null` that throws away anything written to it. Combine it with what you already know and you get the classic “shut up completely” command:
+Linux has a special file called `/dev/null` that throws away anything written to it. Combine it with what you already know and you get the classic "shut up completely" command:
 
 ```bash
 command > /dev/null 2>&1
 ```
 
-stdout goes into the void, and stderr follows it into the void. Useful for cron jobs, background tasks, and any command whose output you genuinely never want to see.
+stdout goes into the void, and stderr follows it into the void. It's useful for cron jobs, background tasks, and any command whose output you never want to see.
 
 ## That's it
 
