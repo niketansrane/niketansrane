@@ -18,6 +18,7 @@
     "/blogs/claude-agent-continuous-codebase-improvement/",
     "/blogs/teaching-machines-find-right-reviewers/",
     "/blogs/understanding-authentication-openid/",
-    "/blogs/understanding-authentication-oauth/"
+    "/blogs/understanding-authentication-oauth/",
+    "/blogs/evals-for-ai-code-reviewers/"
   ]
 }
