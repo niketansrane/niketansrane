@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Ubuntu, sans-serif">
+<title id="t">Building one real-PR answer key</title>
+<desc id="d">Funnel: about 440 findings collected, about 280 after merging duplicates, about 200 judged real, about 95 of medium or high severity, about 80 must-finds.</desc>
+<rect x="0" y="0" width="900" height="390" rx="14" fill="#f7eee7"/>
+<text x="28" y="40" font-size="20" font-weight="700" fill="#2b2521">Building one real-PR answer key</text>
+<rect x="60.0" y="70" width="480.0" height="44" rx="6" fill="#cbb6a4"/>
+<text x="300" y="99" font-size="18" fill="#2b2521" text-anchor="middle" font-weight="700">~440</text>
+<text x="560.0" y="98" font-size="15" fill="#2b2521" text-anchor="start" font-weight="400">collected from all sources</text>
+<rect x="147.3" y="132" width="305.5" height="44" rx="6" fill="#cbb6a4"/>
+<text x="300" y="161" font-size="18" fill="#2b2521" text-anchor="middle" font-weight="700">~280</text>
+<text x="560.0" y="160" font-size="15" fill="#2b2521" text-anchor="start" font-weight="400">after merging duplicates</text>
+<rect x="190.9" y="194" width="218.2" height="44" rx="6" fill="#cbb6a4"/>
+<text x="300" y="223" font-size="18" fill="#2b2521" text-anchor="middle" font-weight="700">~200</text>
+<text x="560.0" y="222" font-size="15" fill="#2b2521" text-anchor="start" font-weight="400">judged real</text>
+<rect x="248.2" y="256" width="103.6" height="44" rx="6" fill="#cbb6a4"/>
+<text x="300" y="285" font-size="18" fill="#2b2521" text-anchor="middle" font-weight="700">~95</text>
+<text x="560.0" y="284" font-size="15" fill="#2b2521" text-anchor="start" font-weight="400">medium or high severity</text>
+<rect x="256.4" y="318" width="87.3" height="44" rx="6" fill="#E95420"/>
+<text x="300" y="347" font-size="18" fill="#2b2521" text-anchor="middle" font-weight="700">~80</text>
+<text x="560.0" y="346" font-size="15" fill="#2b2521" text-anchor="start" font-weight="400">must-finds (covered by a review rule)</text>
+</svg>
