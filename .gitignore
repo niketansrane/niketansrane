@@ -22,6 +22,8 @@ nul
 node_modules/
 dist/
 .astro/
+playwright-report/
+test-results/
 
 # Logs
 *.log
