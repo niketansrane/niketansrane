@@ -55,6 +55,7 @@ const blogPosting = {
   type="article"
   pubDate={pubDate}
   tags={tags}
+  reading
 >
   <link slot="head" rel="stylesheet" href="/blogs/blog.css" />
   <script
@@ -66,15 +67,12 @@ const blogPosting = {
 
   <article class="post-content">
     <header class="post-header">
+      <h1 class="post-title">{title}</h1>
       <div class="post-meta">
         <time datetime={pubDate.toISOString().slice(0, 10)} class="post-date"
           >{dateDisplay}</time
         >
         <span class="post-reading-time">{readingTime}</span>
-      </div>
-      <h1 class="post-title">{title}</h1>
-      <div class="post-tags">
-        {tags.map((tag) => <span class="post-tag">{tag}</span>)}
       </div>
     </header>
 
@@ -83,20 +81,10 @@ const blogPosting = {
     </div>
 
     <footer class="post-footer">
-      <a href="/blogs/" class="back-link">&larr; Writing</a>
+      {tags.length > 0 && <p class="reading-tags">Topics: {tags.join(", ")}</p>}
+      <a href="/blogs/" class="back-link">More writing</a>
     </footer>
   </article>
   {mermaid && <Mermaid />}
-  <script>
-    const videos = document.querySelectorAll<HTMLVideoElement>(".prose video[data-autoplay]");
-    if (videos.length) {
-      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-      if (!reduceMotion.matches) {
-        videos.forEach((video) => { void video.play().catch(() => { /* Controls remain available. */ }); });
-      }
-      reduceMotion.addEventListener("change", ({ matches }) => {
-        if (matches) videos.forEach((video) => video.pause());
-      });
-    }
-  </script>
+
 </BaseLayout>

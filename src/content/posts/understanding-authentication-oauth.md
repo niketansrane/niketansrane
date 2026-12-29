@@ -18,10 +18,6 @@ draft: false
 ---
 In this article, we'll explore how authentication works through the lens of a simple library app. We'll go from basic password-based login to modern, secure methods like OpenID Connect. You can find the source code at [https://github.com/niketansrane/auth101](https://github.com/niketansrane/auth101).
 
-<video src="/assets/images/understanding-authentication-oauth/delegated-sign-in.mp4" poster="/assets/images/understanding-authentication-oauth/delegated-sign-in-poster.png" data-autoplay loop muted playsinline controls aria-label="Animated diagram of delegated sign-in. Two employees open the library site. The auth middleware redirects each to friendsstartup.com, which checks credentials. alias3 is verified, gets a session and sees their books. alias7's credentials fail, no identity comes back, and alias7 is not logged in."></video>
-
-_One illustrative sign-in. Two employees open the library site at the same time. The middleware sends each one to friendsstartup.com to sign in. alias3 gets a session and sees their books. alias7's credentials fail, so no identity comes back and the library never logs them in. Names and books are examples._
-
 ## 1\. The library problem
 
 Let's say you run a little library in your hometown and you want to keep track of:
@@ -86,6 +82,10 @@ So far so good. Now let's say a friend of yours runs a startup, and he wants all
 This is a classic case of a user signing in at one place (friendsstartup.com), then showing proof of that sign-in at another place to get access. This is called federated authentication.
 
 So the front end now gets a second login option: "Sign in with friendsstartup.com".
+
+<video src="/assets/images/understanding-authentication-oauth/delegated-sign-in.mp4" poster="/assets/images/understanding-authentication-oauth/delegated-sign-in-poster.png" width="1920" height="1080" preload="none" loop muted playsinline controls aria-label="Animated diagram of delegated sign-in. Two employees open the library site. The auth middleware redirects each to friendsstartup.com, which checks credentials. alias3 is verified, gets a session and sees their books. alias7's credentials fail, no identity comes back, and alias7 is not logged in."></video>
+
+_One illustrative sign-in. Two employees open the library site at the same time. The middleware sends each one to friendsstartup.com to sign in. alias3 gets a session and sees their books. alias7's credentials fail, so no identity comes back and the library never logs them in. Names and books are examples._
 
 If the user picks that option, your auth middleware redirects them to friendsstartup.com and says, "Can you please authenticate this user for me? Once you're done, please share their email and name with me."
 

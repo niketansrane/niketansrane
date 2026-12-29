@@ -25,7 +25,7 @@ This post walks through the problem, the ML approach, and what I learned while I
 
 _Note: I have used AI to help write portions of this post._
 
-<video src="/assets/images/teaching-machines-find-right-reviewers/reviewer-recommender.mp4" poster="/assets/images/teaching-machines-find-right-reviewers/reviewer-recommender-poster.png" data-autoplay loop muted playsinline controls aria-label="Animated diagram of one PR going through the reviewer recommender. The PR is paired with three candidate reviewers. Signals for sociality, context, interest and expertise are computed over 30, 90 and 180 day windows. A classifier marks reviewers A and B as relevant and the ranker orders them. Reviewer C is new, has no history and is not recommended."></video>
+<video src="/assets/images/teaching-machines-find-right-reviewers/reviewer-recommender.mp4" poster="/assets/images/teaching-machines-find-right-reviewers/reviewer-recommender-poster.png" width="1920" height="1080" preload="none" loop muted playsinline controls aria-label="Animated diagram of one PR going through the reviewer recommender. The PR is paired with three candidate reviewers. Signals for sociality, context, interest and expertise are computed over 30, 90 and 180 day windows. A classifier marks reviewers A and B as relevant and the ranker orders them. Reviewer C is new, has no history and is not recommended."></video>
 
 _One illustrative PR. The system pairs the PR with each candidate, computes signals over 30, 90 and 180 day windows, and ranks the reviewers the classifier marks as relevant. Reviewer C is new, has no history in any window and gets no recommendation. Names and signal strengths are examples._
 
@@ -75,6 +75,8 @@ config:
   look: classic
 ---
 flowchart TB
+    accTitle: How a pull request gets reviewer recommendations
+    accDescr: The system pairs a pull request with candidates, computes features, classifies candidate relevance, and ranks the recommended reviewers.
  subgraph Input["📥 Input"]
         PR["New Pull Request"]
         RC["Reviewer Candidates"]

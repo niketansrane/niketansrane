@@ -35,6 +35,7 @@ const project = {
   description={description}
   image={image}
   imageAlt={imageAlt}
+  reading
 >
   <link slot="head" rel="stylesheet" href="/blogs/blog.css" />
   <script
@@ -46,17 +47,11 @@ const project = {
 
   <article class="post-content project-content">
     <header class="post-header">
-      <div class="post-meta">
-        <span class="post-category-badge">{kind}</span>
-        <span class="project-status">{statusLabel}</span>
-      </div>
       <h1 class="post-title">{title}</h1>
+      <p class="post-meta">{kind} · {statusLabel}</p>
       <p class="project-description">{description}</p>
-      <div class="post-tags">
-        {stack.map((technology) => <span class="post-tag">{technology}</span>)}
-      </div>
       <a
-        class="btn-secondary project-repository"
+        class="project-repository"
         href={repository}
         target="_blank"
         rel="noopener noreferrer"
@@ -70,7 +65,8 @@ const project = {
     </div>
 
     <footer class="post-footer">
-      <a href="/projects/" class="back-link">&larr; All projects</a>
+      {stack.length > 0 && <p class="reading-tags">Built with: {stack.join(", ")}</p>}
+      <a href="/projects/" class="back-link">All projects</a>
     </footer>
   </article>
 </BaseLayout>

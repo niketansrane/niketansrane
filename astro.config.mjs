@@ -13,7 +13,8 @@ export default defineConfig({
       rehypePlugins: [rehypeScrollTables],
     }),
     shikiConfig: {
-      theme: "github-dark-high-contrast",
+      themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
+      defaultColor: "light",
     },
   },
 });

@@ -35,14 +35,14 @@ const description =
       }
     </div>
 
-    <p class="no-posts-message" role="status" hidden></p>
+    <p class="filter-status" role="status"></p>
   </div>
 
   <script is:inline>
     (() => {
       const tabs = document.querySelectorAll('.category-tab');
       const posts = document.querySelectorAll('.post-card');
-      const noPostsMessage = document.querySelector('.no-posts-message');
+      const status = document.querySelector('.filter-status');
 
       tabs.forEach((tab) => {
         tab.addEventListener('click', () => {
@@ -55,8 +55,9 @@ const description =
             post.hidden = !visible;
             if (visible) visibleCount++;
           });
-          noPostsMessage.hidden = visibleCount !== 0;
-          noPostsMessage.textContent = visibleCount ? '' : 'No posts in this category yet.';
+          status.textContent = visibleCount
+            ? `Showing ${visibleCount} ${visibleCount === 1 ? 'article' : 'articles'}.`
+            : 'No posts in this category yet.';
         });
       });
     })();

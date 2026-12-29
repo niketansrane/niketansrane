@@ -26,7 +26,7 @@ command > output.log 2>&1
 
 I've copied that around for months without really knowing what it meant. I knew it sent the output somewhere for the agent to debug. I knew the `2>&1` only came into the picture when something went wrong. Today I stared at yet another debug-log instruction and finally sat down to understand it. It is much simpler than it looks.
 
-<video src="/assets/images/understanding-2-and-1-bash-redirection/redirect.mp4" poster="/assets/images/understanding-2-and-1-bash-redirection/redirect-poster.png" data-autoplay loop muted playsinline controls aria-label="Animated diagram of output redirection. On the first try, command > output.log sends stdout to the log and the error line to the terminal, so the log has no error. On the second try, 2>&1 points file descriptor 2 at the same file as descriptor 1, and both lines land in output.log."></video>
+<video src="/assets/images/understanding-2-and-1-bash-redirection/redirect.mp4" poster="/assets/images/understanding-2-and-1-bash-redirection/redirect-poster.png" width="1920" height="1080" preload="none" loop muted playsinline controls aria-label="Animated diagram of output redirection. On the first try, command > output.log sends stdout to the log and the error line to the terminal, so the log has no error. On the second try, 2>&1 points file descriptor 2 at the same file as descriptor 1, and both lines land in output.log."></video>
 
 _An illustrative run. With only `> output.log`, the error goes to the terminal and the log has no error in it. Adding `2>&1` points fd 2 at the same file as fd 1, so both lines land in the log. Output lines are examples._
 
@@ -44,6 +44,8 @@ By default, both `stdout` and `stderr` end up printed to your terminal, which is
 
 ```mermaid
 flowchart LR
+    accTitle: The three standard streams
+    accDescr: The terminal sends input to the program. Standard output and standard error both go back to the terminal.
     I[Terminal input] -->|"0 (stdin)"| P[Program]
     P -->|"1 (stdout)"| O[Terminal output]
     P -->|"2 (stderr)"| O
@@ -65,6 +67,8 @@ If you don't name a file descriptor, the shell assumes you meant `1` (stdout).
 
 ```mermaid
 flowchart LR
+    accTitle: Redirecting standard output only
+    accDescr: Standard output goes to the file while standard error still goes to the terminal.
     P[Program]
     O["stdout (1)"] --> F[output.txt]
     E["stderr (2)"] --> T[Terminal]
@@ -91,6 +95,8 @@ The shell reads this left to right. First it points stdout at `output.txt`. Then
 
 ```mermaid
 flowchart LR
+    accTitle: Sending both output streams to one file
+    accDescr: Standard error follows standard output, so both streams go to the output file.
     P[Program]
     O["stdout (1)"] --> F[output.txt]
     E["stderr (2)"] -. "follow stdout" .-> F
