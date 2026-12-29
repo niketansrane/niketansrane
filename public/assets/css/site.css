@@ -12,7 +12,7 @@
 .contact-links .nav-link{font-size:13px}
 .contact-links .nav-link-active{color:var(--accent-strong);text-decoration:underline;text-underline-offset:4px}
 .social-links{display:flex;align-items:center;gap:var(--space-md)}
-.social-links a{display:flex;align-items:center;color:var(--text-primary);transition:opacity .15s}
+.social-links a{display:flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;color:var(--text-primary);transition:opacity .15s}
 .social-links a:hover{color:var(--text-primary);opacity:.65}
 .social-links svg{width:17px;height:17px;fill:currentColor}
 .social-links .resume-icon{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -54,10 +54,13 @@ h2{font-size:20px;font-weight:600;margin-bottom:var(--space-lg);color:var(--text
 .category-tab{font:inherit;font-size:13px;color:var(--text-secondary);background:none;border:1px solid var(--border-strong);border-radius:20px;padding:6px 12px;cursor:pointer}
 .category-tab:hover{background:var(--bg-secondary);color:var(--text-primary)}
 .category-tab[aria-pressed="true"]{background:var(--accent-strong);color:var(--bg-primary);border-color:var(--accent-strong)}
-.no-posts-message{font-size:14px;color:var(--text-muted);text-align:center;padding:var(--space-xl)}
+.filter-status{font-size:14px;color:var(--text-muted);text-align:center}
+.filter-status:not(:empty){margin-top:var(--space-md)}
 
 /* Footer */
 .site-footer{display:flex;justify-content:space-between;align-items:center;gap:var(--space-md);margin-top:var(--space-xl);padding-top:var(--space-lg);border-top:1px solid var(--border);font-size:12px;color:var(--text-muted)}
+.footer-meta{display:flex;align-items:baseline;gap:var(--space-xs) var(--space-md);flex-wrap:wrap}
+.footer-meta a{text-decoration:underline;text-underline-offset:.18em}
 
 /* 404 Error Page */
 .error-page{text-align:center;padding:var(--space-xxl) 0}
@@ -107,6 +110,7 @@ ul.item-description{padding-left:var(--space-lg)}
   .page-title{font-size:24px}
   .section-heading{align-items:flex-start;flex-direction:column;gap:var(--space-xs)}
   .site-footer{flex-direction:column;justify-content:center;text-align:center}
+  .footer-meta{justify-content:center}
 }
 @media(max-width:560px){
   .item-header{flex-direction:column;align-items:flex-start}

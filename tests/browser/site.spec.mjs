@@ -8,7 +8,8 @@ const routes = (await readdir(new URL("../../dist/", import.meta.url), { recursi
   .filter((file) => file.endsWith(".html"))
   .map((file) => `/${file.replaceAll("\\", "/").replace(/(^|\/)index\.html$/, "$1")}`)
   .sort();
-const narrowViewports = [320, 375];
+const narrowViewports = [320, 375, 768];
+const writing = routes.filter((route) => route.startsWith("/blogs/") && route !== "/blogs/");
 
 test.beforeEach(async ({ page }) => {
   // Preview doesn't serve Vercel's managed analytics endpoint.
@@ -25,6 +26,10 @@ for (const route of routes) {
         const overflow = await page.evaluate(() =>
           document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect.soft(overflow, `document overflow at ${width}px`).toBeLessThanOrEqual(1);
+        for (const link of await page.locator(".social-links a:visible").all()) {
+          const box = await link.boundingBox();
+          expect.soft(Math.min(box.width, box.height), "social link target size").toBeGreaterThanOrEqual(24);
+        }
       });
     }
   });
@@ -33,6 +38,7 @@ for (const route of routes) {
     await page.goto(route);
     await expect(page.locator("main h1")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.getByRole("link", { name: "Subscribe via RSS" })).toHaveAttribute("href", "/feed.xml");
     const current = page.locator('header.top-bar a[aria-current="page"]');
     if (["/", "/blogs/", "/projects/", "/about/"].includes(route)) {
       await expect(current).toHaveAttribute("href", route);
@@ -87,23 +93,69 @@ test("About has readable links and stacks role dates on narrow screens", async (
   }
 });
 
-test("wide article tables scroll inside a keyboard-focusable region", async ({ page }) => {
+test("tables fit naturally and support keyboard scrolling if their content grows", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto(bash);
-  const region = page.getByRole("region", { name: "Scrollable table" });
-  await expect(region.getByRole("table")).toBeVisible();
-  await region.focus();
-  await expect(region).toBeFocused();
-  expect(await region.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeGreaterThan(0);
+  await page.goto(evals);
+  const table = page.locator(".table-scroll").last();
+  await expect(table.getByRole("table")).toBeVisible();
+  expect(await table.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+  await expect(table).not.toHaveAttribute("tabindex", "0");
+  await table.getByRole("table").evaluate((element) => { element.style.minWidth = "700px"; });
+  await expect(table).toHaveAttribute("tabindex", "0");
+  await table.focus();
+  await expect(table).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => table.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
 });
 
-test("reduced motion keeps article videos paused without removing controls or poster", async ({ page }) => {
-  await page.goto(bash);
-  const video = page.locator("main video");
-  await expect(video).toHaveJSProperty("autoplay", false);
-  await expect(video).toHaveJSProperty("paused", true);
-  await expect(video).toHaveJSProperty("controls", true);
-  await expect(video).toHaveAttribute("poster", /\.png$/);
+test("all article videos are opt-in, named, and reserve space before loading", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let videos = 0;
+  for (const route of writing) {
+    await page.goto(route);
+    await expect(page.locator(".post-header").locator("h1, .post-meta").first()).toHaveRole("heading");
+    for (const video of await page.locator("main video").all()) {
+      videos++;
+      await expect(video).toHaveJSProperty("autoplay", false);
+      await expect(video).toHaveJSProperty("paused", true);
+      await expect(video).toHaveJSProperty("controls", true);
+      await expect(video).toHaveAttribute("poster", /\.png$/);
+      await expect(video).toHaveAttribute("aria-label", /\S/);
+      await expect(video).toHaveAttribute("preload", "none");
+      await expect(video).toHaveAttribute("width", /^[1-9]\d*$/);
+      await expect(video).toHaveAttribute("height", /^[1-9]\d*$/);
+      const description = video.locator("xpath=ancestor::p[1]/following-sibling::*[1][self::p]");
+      await expect(description).toBeVisible();
+      await expect(description).toContainText(/\S.{24,}/);
+    }
+  }
+  expect(videos).toBeGreaterThan(0);
+});
+
+test("the error page identifies itself in its main heading", async ({ page }) => {
+  await page.goto("/404.html");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+});
+
+test("examples follow their introduction and long walkthroughs have headings", async ({ page }) => {
+  await page.goto("/blogs/understanding-authentication-oauth/");
+  expect(await page.locator(".prose :is(h2, video)").evaluateAll((nodes) => nodes.map((node) => node.tagName)))
+    .toEqual(["H2", "H2", "H2", "VIDEO"]);
+  await page.goto("/blogs/workflow-ai-assisted-development/");
+  await expect(page.locator(".prose h2")).toHaveCount(4);
+});
+
+test("rendered diagrams expose their names and descriptions", async ({ page }) => {
+  for (const [route, count] of [[bash, 3], ["/blogs/teaching-machines-find-right-reviewers/", 1]]) {
+    await page.goto(route);
+    await page.locator("pre.mermaid").first().scrollIntoViewIfNeeded();
+    const graphics = page.locator("pre.mermaid svg");
+    await expect(graphics).toHaveCount(count);
+    for (const graphic of await graphics.all()) {
+      await expect(graphic).toHaveAccessibleName(/\S/);
+      await expect(graphic).toHaveAccessibleDescription(/\S/);
+    }
+  }
 });
 
 test("Writing filters update the cards and expose their selection", async ({ page }) => {
@@ -119,6 +171,7 @@ test("Writing filters update the cards and expose their selection", async ({ pag
     await expect(cards.filter({ visible: true })).toHaveCount(count);
     await expect(expected.filter({ visible: true })).toHaveCount(count);
     await expect(group.getByRole("button", { pressed: true })).toHaveText(filter);
+    await expect(page.getByRole("status")).toHaveText(`Showing ${count} ${count === 1 ? "article" : "articles"}.`);
   }
 });
 
@@ -133,10 +186,26 @@ test("theme selection is announced and persists when navigating between routes",
   }
 });
 
+test("code panels and their foreground follow the reader's theme", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("preferred-theme", "light"));
+  await page.goto(bash);
+  const code = page.locator("pre.astro-code").first();
+  const style = () => code.evaluate((node) => {
+    const { color, backgroundColor } = getComputedStyle(node);
+    return [color, backgroundColor];
+  });
+  const light = await style();
+  expect(light[1]).toBe("rgb(249, 248, 243)");
+  await page.getByRole("button", { name: "Dark theme" }).click();
+  await expect.poll(style).not.toEqual(light);
+  expect(await style()).toEqual(["rgb(240, 243, 246)", "rgb(43, 45, 38)"]);
+});
+
 // Keep representative screenshots for review without brittle pixel comparisons.
 for (const route of ["/", "/about/", "/blogs/", evals]) {
   test(`${route} mobile review screenshot`, async ({ page }, info) => {
     await page.setViewportSize({ width: 375, height: 900 });
+    await page.addInitScript(() => localStorage.setItem("preferred-theme", "light"));
     await page.goto(route);
     await info.attach("mobile preview", {
       body: await page.screenshot({ animations: "disabled" }),
@@ -145,7 +214,7 @@ for (const route of ["/", "/about/", "/blogs/", evals]) {
   });
 }
 
-for (const route of ["/about/", "/404.html", "/blogs/", "/projects/", bash, evals]) {
+for (const route of routes) {
   for (const theme of ["light", "dark", "sublime"]) {
     test(`${route} ${theme} theme text contrast`, async ({ page }) => {
       await page.addInitScript((theme) => localStorage.setItem("preferred-theme", theme), theme);

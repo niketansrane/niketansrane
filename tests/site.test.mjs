@@ -236,7 +236,7 @@ test("code contrast and default social preview metadata are production-ready", a
   const image = await readFile(join(ROOT, "assets/images/og-image.png"));
 
   assert.match(blogCss, /\.prose pre code\s*\{[^}]*color: inherit/s);
-  assert.match(astroConfig, /theme: "github-dark-high-contrast"/);
+  assert.match(astroConfig, /themes: \{ light: "github-light-high-contrast", dark: "github-dark-high-contrast" \}/);
   assert.equal(image.readUInt32BE(16), 1200);
   assert.equal(image.readUInt32BE(20), 630);
   assert.match(home, /property="og:image" content="https:\/\/www\.niketansrane\.com\/assets\/images\/og-image\.png"/);

@@ -12,9 +12,10 @@ interface Props {
   pubDate?: Date;
   tags?: string[];
   noindex?: boolean;
+  reading?: boolean;
 }
 
-const { title, description, image, imageAlt, type, pubDate, tags, noindex } =
+const { title, description, image, imageAlt, type, pubDate, tags, noindex, reading = false } =
   Astro.props;
 ---
 
@@ -33,7 +34,7 @@ const { title, description, image, imageAlt, type, pubDate, tags, noindex } =
     />
     <slot name="head" />
   </head>
-  <body>
+  <body class:list={{ "reading-page": reading }}>
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <div class="container">
       <Header />
@@ -50,6 +51,24 @@ const { title, description, image, imageAlt, type, pubDate, tags, noindex } =
         updateOffset();
         new ResizeObserver(updateOffset).observe(header);
       }
+      document.querySelectorAll<HTMLElement>(".table-scroll").forEach((wrapper) => {
+        const table = wrapper.querySelector("table");
+        if (!table) return;
+        const update = () => {
+          const scrollable = wrapper.scrollWidth > wrapper.clientWidth + 1;
+          if (scrollable) {
+            wrapper.tabIndex = 0;
+            wrapper.setAttribute("role", "region");
+            wrapper.setAttribute("aria-label", "Scrollable table");
+          } else {
+            for (const name of ["tabindex", "role", "aria-label"]) wrapper.removeAttribute(name);
+          }
+        };
+        update();
+        const observer = new ResizeObserver(update);
+        observer.observe(wrapper);
+        observer.observe(table);
+      });
     </script>
     <script is:inline src="/assets/js/analytics.js"></script>
   </body>

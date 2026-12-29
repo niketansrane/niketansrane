@@ -27,7 +27,7 @@ Next I tried a hard-coded config. It worked slightly better, but as soon as I as
 
 The MCP server treated every interaction as a fresh start. It had no memory of what I told it yesterday and no idea how my setup was different from the default.
 
-<video src="/assets/images/shanashma-claude-code-plugin-azure-devops/create-bug.mp4" poster="/assets/images/shanashma-claude-code-plugin-azure-devops/create-bug-poster.png" data-autoplay loop muted playsinline controls aria-label="Animated diagram of one plugin run. Claude Code calls the ado-flow plugin. On the first run it saves the org and projects to config.json. It reads recent work, detects the area and iteration paths, asks for confirmation and creates the bug in Project A. Without a saved config, the bug lands in Project B and has to be cleaned up by hand."></video>
+<video src="/assets/images/shanashma-claude-code-plugin-azure-devops/create-bug.mp4" poster="/assets/images/shanashma-claude-code-plugin-azure-devops/create-bug-poster.png" width="1920" height="1080" preload="none" loop muted playsinline controls aria-label="Animated diagram of one plugin run. Claude Code calls the ado-flow plugin. On the first run it saves the org and projects to config.json. It reads recent work, detects the area and iteration paths, asks for confirmation and creates the bug in Project A. Without a saved config, the bug lands in Project B and has to be cleaned up by hand."></video>
 
 _One illustrative run. On the first run the plugin asks for your org and projects and saves them to config.json. After that it reads your recent work, detects the paths, asks you to confirm and creates the bug in the right project. Without a saved config, the bug ends up in the wrong project. Team X and Sprint 12 are example values._
 
