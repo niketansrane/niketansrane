@@ -25,6 +25,7 @@
 - Posts require `slug`, `title`, `description`, `excerpt`, `pubDate`, `readingTime`, and `category` (`technical` or `personal`). Use an ISO date such as `2026-11-15` and an explicit reading-time string such as `"5 min read"`.
 - Optional post fields: `excerptHome`, `tags` (default `[]`), `image`, `imageAlt`, `mermaid` (default `false`), and `draft` (default `false`). `description` supplies page metadata; `excerpt` supplies summaries/RSS; `excerptHome` can shorten the homepage summary.
 - Published posts exclude drafts and sort newest-first by `pubDate`; future dates are not a scheduling mechanism. The current tests enumerate **all** Markdown posts for contract, archive, RSS, and sitemap coverage, so a tracked draft will not satisfy `verify` merely because its route is hidden.
+- Before opening a PR, preview changed pages at a narrow width and in each theme. Check long links, inline code, tables, media, descriptive link text, and heading order. Reuse shared layouts and styles rather than introducing page-specific overrides.
 - Prefer the existing scaffolder:
 
 ```sh
@@ -63,12 +64,15 @@ npm run verify
 - `npm run preview`: serve an existing build locally; build first.
 - `npm test`: `node --test tests/*.test.mjs`, inspecting an existing `dist/` by default. `SITE_OUTPUT_DIR` can select another artifact directory; tests also read repository source.
 - `npm run verify`: `npm run build && npm test`. Run it after content, route, asset, or code changes and **before opening a PR**; standalone `npm test` against stale output is not sufficient.
-- Tests cover permanent route files, collection coverage in listings/RSS/sitemap, absence of competing legacy HTML, local HTML `href`/`src` targets, and specific UI/metadata/icon/Mermaid invariants. They do not verify remote links, platform analytics, deployment, or browser playback. There are no dedicated lint/type-check scripts; do not invent commands or claim build is a separate type check.
+- Build tests cover permanent routes, collection coverage, local links/assets, and selected markup invariants. They do not verify remote links, platform analytics, deployment, or media playback. There are no dedicated lint/type-check scripts; do not invent commands or claim build is a separate type check.
+- After `npm ci`, run `npx playwright install chromium` and `git config --local core.hooksPath .githooks` once per checkout. The pre-commit hook runs `npm run verify` and then `npm run test:browser` against the working tree; a failed check blocks the local commit. Keep unrelated unstaged edits out of the working tree if you need the checks to reflect only the staged changes.
+- The browser suite previews `dist/` and checks narrow layout, headings, social images, skip navigation, filters, theme persistence, and representative text contrast. To run it manually, use `npm run verify` followed by `npm run test:browser`. Open `playwright-report/` with `npx playwright show-report` for screenshots and failure traces.
+- `tests/browser/site.spec.mjs` annotates narrowly scoped, pre-existing UI defects. Run `SITE_STRICT_UI=1 npm run test:browser` to see unwaived failures; remove the corresponding exceptions as issues are fixed. Review screenshots are not pixel baselines.
 
 ## CI and production deployment
 
-- `.github/workflows/check.yml` runs on PRs targeting `main` and pushes to `main`. Its `build-check` job uses `ubuntu-latest`, checkout v4, setup-node v4 with Node 26 and npm caching, then `npm ci` and `npm run verify`.
-- CI builds and checks the artifact; the workflow contains no Vercel deployment step or artifact upload. A green check is not evidence that production deployed, and no repository setting establishes that Vercel waits for this check.
+- `.github/workflows/check.yml` runs on PRs targeting `main` and pushes to `main`. Its `build-check` job uses Ubuntu and Node 26, runs `npm ci` and `npm run verify`, installs Chromium, and tests the built site. It uploads the `browser-report` artifact with review screenshots and failure traces.
+- CI does not deploy to Vercel. A green check is not evidence that production deployed, and the repository does not establish that the check is required for merging or that Vercel waits for it.
 - `vercel.json` sets only `outputDirectory: "dist"`. The source declares Astro static output and `npm run build`; there is no server adapter or repository-defined Vercel install/build-command override.
 - Confirmed deployment evidence shows a `main` commit successfully deployed to production in the Vercel project `niketansrane`, with `https://www.niketansrane.com/` responding successfully. Treat this as the observed production path, not permission to trigger it.
 - Vercel Git integration/trigger rules, configured production branch, root directory, effective install/build commands and Node version, environment variables, domain/DNS settings, deployment protection, and GitHub branch protections/required checks are external settings not established by this checkout. Inspect authorized personal-account settings if a task requires them; do not guess or copy secret values into documentation.

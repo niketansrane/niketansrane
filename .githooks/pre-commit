@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+# Build fresh before testing the browser against dist/.
+npm run verify
+exec npm run test:browser

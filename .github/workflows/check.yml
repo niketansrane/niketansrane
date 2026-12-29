@@ -23,3 +23,18 @@ jobs:
       # Build the Astro deployment artifact, then verify its permanent URLs and links.
       - name: Verify site integrity and backward-compatible URLs
         run: npm run verify
+
+      - name: Install Chromium for browser checks
+        run: npx playwright install --with-deps chromium
+
+      - name: Check the built site in Chromium
+        run: npm run test:browser
+
+      - name: Upload browser report, screenshots, and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
