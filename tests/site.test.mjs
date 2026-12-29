@@ -8,7 +8,6 @@ const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Tests inspect the generated deployment artifact, not the authoring source.
 const ROOT = resolve(process.env.SITE_OUTPUT_DIR ?? join(PROJECT_ROOT, "dist"));
 const SITE_ORIGIN = "https://www.niketansrane.com";
-const PLATFORM_PATHS = ["/_vercel/"];
 const contract = JSON.parse(
   await readFile(new URL("./public-routes.json", import.meta.url), "utf8"),
 );
@@ -92,7 +91,6 @@ function localPath(reference, pageRoute) {
 
   const url = new URL(reference, new URL(pageRoute, SITE_ORIGIN));
   if (url.origin !== SITE_ORIGIN) return null;
-  if (PLATFORM_PATHS.some((prefix) => url.pathname.startsWith(prefix))) return null;
   return url.pathname;
 }
 

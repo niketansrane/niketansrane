@@ -71,10 +71,14 @@ npm run verify
 
 ## CI and production deployment
 
-- `.github/workflows/check.yml` runs on PRs targeting `main` and pushes to `main`. Its `build-check` job uses Ubuntu and Node 26, runs `npm ci` and `npm run verify`, installs Chromium, and tests the built site. It uploads the `browser-report` artifact with review screenshots and failure traces.
-- CI does not deploy to Vercel. A green check is not evidence that production deployed, and the repository does not establish that the check is required for merging or that Vercel waits for it.
-- `vercel.json` sets only `outputDirectory: "dist"`. The source declares Astro static output and `npm run build`; there is no server adapter or repository-defined Vercel install/build-command override.
-- Confirmed deployment evidence shows a `main` commit successfully deployed to production in the Vercel project `niketansrane`, with `https://www.niketansrane.com/` responding successfully. Treat this as the observed production path, not permission to trigger it.
-- Vercel Git integration/trigger rules, configured production branch, root directory, effective install/build commands and Node version, environment variables, domain/DNS settings, deployment protection, and GitHub branch protections/required checks are external settings not established by this checkout. Inspect authorized personal-account settings if a task requires them; do not guess or copy secret values into documentation.
-- `BaseHead.astro` requests `/_vercel/insights/script.js`; tests exempt `/_vercel/` paths because Vercel serves them. This script reference alone does not establish that analytics is enabled in the dashboard.
-- For an authorized deployment, verify GitHub CI, the Vercel production deployment's commit SHA/status, and the live site separately. Do not equate a local build, a push, or passing CI with production success.
+- `.github/workflows/check.yml` runs on PRs targeting `main`, pushes to `main`, and manual dispatch. The `build-check` job uses Ubuntu and Node 26, runs `npm ci` and `npm run verify`, installs Chromium, and tests `dist/`. It uploads `browser-report` with review screenshots and failure traces.
+- If the repository Actions variable `PAGES_DEPLOY_ENABLED` is `true`, successful pushes to `main` and manual runs from `main` deploy the tested `dist/` artifact to GitHub Pages. PRs never publish. Set the Pages source to **GitHub Actions**, not branch publishing, and restrict the `github-pages` environment to `main`. Pages settings, DNS, and branch protections are external to this checkout.
+- Use the existing custom domain `www.niketansrane.com` and keep Astro at `/`. The default Pages project URL under `/niketansrane/` is not a valid preview of root-relative links and assets. Set the custom domain in Pages settings, not in a checked-in `CNAME`.
+- Vercel has been the observed production host. Keep `vercel.json` and the existing Vercel project and domain binding available for rollback until Pages has been verified live. This workflow does not deploy to Vercel.
+
+For an authorized cutover:
+
+1. Record the current apex and `www` DNS records, TTLs, redirect behavior, and known-good Vercel deployment. Verify domain ownership in GitHub before pointing DNS at Pages.
+2. Configure Pages, set the custom domain and enable `PAGES_DEPLOY_ENABLED`. Run `check` from `main` and confirm Pages deployed the expected commit. Follow GitHub's custom-domain DNS instructions, wait for the certificate, and enable **Enforce HTTPS**.
+3. Check live HTTPS and the intended apex-to-`www` redirect, all URLs in `tests/public-routes.json`, a nonexistent nested URL (HTTP 404 with the custom page), RSS and sitemap canonical URLs, and representative media and `/_astro/` assets. A passing build is not proof of live routing.
+4. If routing or HTTPS fails, restore the saved DNS records to Vercel. Allow for DNS caching. Retire the Vercel fallback only after the cutover is stable.

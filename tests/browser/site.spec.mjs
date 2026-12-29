@@ -11,11 +11,6 @@ const routes = (await readdir(new URL("../../dist/", import.meta.url), { recursi
 const narrowViewports = [320, 375, 768];
 const writing = routes.filter((route) => route.startsWith("/blogs/") && route !== "/blogs/");
 
-test.beforeEach(async ({ page }) => {
-  // Preview doesn't serve Vercel's managed analytics endpoint.
-  await page.route("**/_vercel/**", (route) => route.fulfill({ status: 204 }));
-});
-
 for (const route of routes) {
   test(`${route} fits narrow screens`, async ({ page }) => {
     for (const width of narrowViewports) {
