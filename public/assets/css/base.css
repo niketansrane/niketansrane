@@ -94,8 +94,8 @@ html {
 
 /* Selection styling */
 ::selection {
-  background-color: var(--accent);
-  color: #fff;
+  background-color: var(--accent-strong);
+  color: var(--bg-primary);
 }
 
 /* Base link styling */
@@ -105,12 +105,14 @@ a {
 }
 
 a:hover {
-  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* Focus styles for keyboard accessibility */
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+.table-scroll:focus-visible {
   outline: 2px solid var(--accent-strong);
   outline-offset: 2px;
 }
@@ -155,7 +157,6 @@ button:focus-visible {
   .theme-switcher,
   .contact-links svg,
   .site-footer .social-links,
-  .blog-nav,
   nav {
     display: none !important;
   }

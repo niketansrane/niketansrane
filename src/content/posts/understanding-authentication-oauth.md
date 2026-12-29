@@ -18,7 +18,7 @@ draft: false
 ---
 In this article, we'll explore how authentication works through the lens of a simple library app. We'll go from basic password-based login to modern, secure methods like OpenID Connect. You can find the source code at [https://github.com/niketansrane/auth101](https://github.com/niketansrane/auth101).
 
-<video src="/assets/images/understanding-authentication-oauth/delegated-sign-in.mp4" poster="/assets/images/understanding-authentication-oauth/delegated-sign-in-poster.png" autoplay loop muted playsinline controls style="width:100%;height:auto;border-radius:8px" aria-label="Animated diagram of delegated sign-in. Two employees open the library site. The auth middleware redirects each to friendsstartup.com, which checks credentials. alias3 is verified, gets a session and sees their books. alias7's credentials fail, no identity comes back, and alias7 is not logged in."></video>
+<video src="/assets/images/understanding-authentication-oauth/delegated-sign-in.mp4" poster="/assets/images/understanding-authentication-oauth/delegated-sign-in-poster.png" data-autoplay loop muted playsinline controls aria-label="Animated diagram of delegated sign-in. Two employees open the library site. The auth middleware redirects each to friendsstartup.com, which checks credentials. alias3 is verified, gets a session and sees their books. alias7's credentials fail, no identity comes back, and alias7 is not logged in."></video>
 
 _One illustrative sign-in. Two employees open the library site at the same time. The middleware sends each one to friendsstartup.com to sign in. alias3 gets a session and sees their books. alias7's credentials fail, so no identity comes back and the library never logs them in. Names and books are examples._
 

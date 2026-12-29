@@ -1,0 +1,21 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  summary: string;
+  heading?: 'h2' | 'h3';
+  category?: string;
+  compact?: boolean;
+}
+
+const { href, title, summary, heading: Heading = 'h2', category, compact = false } = Astro.props;
+---
+
+<article class:list={["post-card", { "post-card-compact": compact }]} data-category={category}>
+  <a href={href} class="post-link">
+    {Astro.slots.has("meta") && <div class="post-meta"><slot name="meta" /></div>}
+    <Heading class="post-title">{title}</Heading>
+    <p class="post-excerpt">{summary}</p>
+    <slot />
+  </a>
+</article>

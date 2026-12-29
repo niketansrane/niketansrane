@@ -1,6 +1,7 @@
 ---
+import ProjectCard from "../components/ProjectCard.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getProjects, projectUrl } from "../lib/projects";
+import { getProjects } from "../lib/projects";
 
 const description =
   "Projects by Niketan Rane—developer tools and practical software built to improve everyday workflows.";
@@ -8,38 +9,15 @@ const projects = await getProjects();
 ---
 
 <BaseLayout title="Projects - Niketan Rane" description={description}>
-  <link slot="head" rel="stylesheet" href="/blogs/blog.css" />
-  <div class="blog-main">
-    <h1 class="blog-title">Projects</h1>
-    <p class="blog-subtitle">
+  <div>
+    <h1 class="page-title">Projects</h1>
+    <p class="page-subtitle">
       Tools I have built to solve problems in developer workflows and everyday
       browsing.
     </p>
 
     <div class="posts-list">
-      {
-        projects.map((project) => (
-          <article class="post-card">
-            <a href={projectUrl(project)} class="post-link">
-              <div class="post-meta">
-                <span class="post-category-badge technical">
-                  {project.data.kind}
-                </span>
-                <span class="project-status">
-                  {project.data.status.replaceAll("-", " ")}
-                </span>
-              </div>
-              <h2 class="post-title">{project.data.title}</h2>
-              <p class="post-excerpt">{project.data.description}</p>
-              <div class="post-tags">
-                {project.data.stack.map((technology) => (
-                  <span class="post-tag">{technology}</span>
-                ))}
-              </div>
-            </a>
-          </article>
-        ))
-      }
+      {projects.map((project) => <ProjectCard {project} />)}
     </div>
   </div>
 </BaseLayout>

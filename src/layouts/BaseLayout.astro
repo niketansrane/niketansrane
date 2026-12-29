@@ -37,12 +37,20 @@ const { title, description, image, imageAlt, type, pubDate, tags, noindex } =
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <div class="container">
       <Header />
-      <main id="main-content">
+      <main id="main-content" tabindex="-1">
         <slot />
       </main>
       <Footer />
     </div>
     <script is:inline src="/assets/js/theme.js"></script>
+    <script>
+      const header = document.querySelector<HTMLElement>(".top-bar");
+      if (header) {
+        const updateOffset = () => document.documentElement.style.setProperty("--sticky-header-height", `${header.offsetHeight}px`);
+        updateOffset();
+        new ResizeObserver(updateOffset).observe(header);
+      }
+    </script>
     <script is:inline src="/assets/js/analytics.js"></script>
   </body>
 </html>
