@@ -39,9 +39,9 @@ npm run new-post -- --slug my-post --title "My Post" --excerpt "Short summary." 
 ## Assets, diagrams, and video
 
 - Reference public assets with root-relative URLs such as `/assets/images/<slug>/cover.png`; do not include `public` in URLs. Group article-specific media under its slug and use descriptive image alt text.
-- Frontmatter `image` / `imageAlt` supplies preview metadata, not an automatic body illustration; embed body images separately. The shared social-preview fallback is `/assets/images/og-image.png` (1200 x 630), and the head currently declares those dimensions for social images.
+- Frontmatter `image` / `imageAlt` supplies preview metadata, not an automatic body illustration; embed body images separately. `BaseHead.astro` reads local preview dimensions at build time. The shared fallback is `/assets/images/og-image.png` (1200 × 630).
 - For post diagrams, use fenced `mermaid` blocks **and** `mermaid: true` in frontmatter. `src/plugins/remark-mermaid.mjs` preserves definitions as escaped `pre.mermaid`; `src/components/Mermaid.astro` lazily imports the local npm package, uses strict security, and re-renders on theme changes. Project layouts do not currently include this runtime.
-- Follow existing inline HTML video conventions: local `.mp4` `src`, a static `poster`, `autoplay loop muted playsinline controls`, responsive width/height, and a descriptive `aria-label`. Keep controls and the poster fallback; do not replace this with an external player or autoplay audio.
+- For inline article videos, use a local `.mp4` `src`, a static `poster`, `data-autoplay loop muted playsinline controls`, and a descriptive `aria-label`. The post layout starts playback only when reduced motion is not requested; prose CSS handles sizing. Keep controls and the poster fallback.
 - Visually check diagrams, videos, and theme behavior in the browser: build tests verify emitted markup, not Mermaid rendering or video playback.
 
 ## Permanent URLs
@@ -67,7 +67,7 @@ npm run verify
 - Build tests cover permanent routes, collection coverage, local links/assets, and selected markup invariants. They do not verify remote links, platform analytics, deployment, or media playback. There are no dedicated lint/type-check scripts; do not invent commands or claim build is a separate type check.
 - After `npm ci`, run `npx playwright install chromium` and `git config --local core.hooksPath .githooks` once per checkout. The pre-commit hook runs `npm run verify` and then `npm run test:browser` against the working tree; a failed check blocks the local commit. Keep unrelated unstaged edits out of the working tree if you need the checks to reflect only the staged changes.
 - The browser suite previews `dist/` and checks narrow layout, headings, social images, skip navigation, filters, theme persistence, and representative text contrast. To run it manually, use `npm run verify` followed by `npm run test:browser`. Open `playwright-report/` with `npx playwright show-report` for screenshots and failure traces.
-- `tests/browser/site.spec.mjs` annotates narrowly scoped, pre-existing UI defects. Run `SITE_STRICT_UI=1 npm run test:browser` to see unwaived failures; remove the corresponding exceptions as issues are fixed. Review screenshots are not pixel baselines.
+- Browser regressions fail the local hook and CI. The representative screenshots attached to the browser report are for review, not pixel baselines.
 
 ## CI and production deployment
 

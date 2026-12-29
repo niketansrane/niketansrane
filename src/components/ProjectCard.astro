@@ -1,0 +1,26 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { projectUrl } from "../lib/projects";
+import ContentCard from "./ContentCard.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  heading?: "h2" | "h3";
+  compact?: boolean;
+}
+
+const { project, heading, compact = false } = Astro.props;
+const { title, description, kind, status, stack } = project.data;
+---
+
+<ContentCard href={projectUrl(project)} {title} summary={description} {heading} {compact}>
+  <Fragment slot="meta">
+    <span class="post-category-badge">{kind}</span>
+    {!compact && <span class="project-status">{status.replaceAll("-", " ")}</span>}
+  </Fragment>
+  {!compact && stack.length > 0 && (
+    <div class="post-tags">
+      {stack.map((technology) => <span class="post-tag">{technology}</span>)}
+    </div>
+  )}
+</ContentCard>

@@ -1,6 +1,7 @@
 ---
+import ProjectCard from "../components/ProjectCard.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getProjects, projectUrl } from "../lib/projects";
+import { getProjects } from "../lib/projects";
 
 const projects = await getProjects();
 const description =
@@ -23,7 +24,7 @@ const description =
         loading="eager"
       />
       <div class="about-intro-text">
-        <h2>About Me</h2>
+        <h1 class="page-title">About Me</h1>
         <p>Hi, I'm Niketan.</p>
       </div>
     </div>
@@ -31,19 +32,16 @@ const description =
       I'm a software engineer at Microsoft, building AI-powered developer
       productivity tools that help developers ship their products and features
       faster.
-
-      <br />If you want to talk Developer Experience, AI for developer
-      productivity or cricket, I'm always up for a good chat.<br />
-      <br />
     </p>
     <p>
-      My resume is publicly available
-      <a
-        href="https://docs.google.com/document/d/1hemqPU0I-QK_bORctt4F4RR-npnS_ZOESSLOH08g0F0"
-        target="_blank"
-        rel="noopener noreferrer">here</a
-      >.
+      If you want to talk developer experience, AI for developer productivity,
+      or cricket, I'm always up for a good chat.
     </p>
+    <p><a
+      href="https://docs.google.com/document/d/1hemqPU0I-QK_bORctt4F4RR-npnS_ZOESSLOH08g0F0"
+      target="_blank"
+      rel="noopener noreferrer"
+    >View my résumé</a>.</p>
 
     <p>
       I'm very comfortable with Python, Django, Azure (Cosmos DB, OpenAI, Active
@@ -54,13 +52,12 @@ const description =
 
     <p>
       I spend most of my time writing C#, Python, and Kusto and tinkering with
-      AI, building Developer Agents. One of the developer agent I worked on was
-      recently
-      <a
+      AI, building developer agents. One of the developer agents I worked on was
+      recently{" "}<a
         href="https://devblogs.microsoft.com/microsoft365dev/build-like-microsoft-developer-agents-in-action/"
         target="_blank"
-        rel="noopener noreferrer">featured in Microsoft Build 2025</a
-      >.
+        rel="noopener noreferrer"
+      >featured at Microsoft Build 2025</a>.
     </p>
 
     <p>
@@ -174,29 +171,16 @@ const description =
 
     <h2>Projects</h2>
 
-    {
-      projects.map((project) => (
-        <div class="experience-item">
-          <div class="item-header">
-            <h3 class="item-title">
-              <a href={projectUrl(project)}>{project.data.title}</a>
-            </h3>
-            <div class="item-date">{project.data.kind}</div>
-          </div>
-          <ul class="item-description">
-            <li>{project.data.description}</li>
-            <li>{project.data.stack.join(" · ")}</li>
-          </ul>
-        </div>
-      ))
-    }
+    <div class="posts-list about-projects">
+      {projects.map((project) => <ProjectCard {project} heading="h3" compact />)}
+    </div>
 
     <h2>Education</h2>
 
     <div class="experience-item">
       <div class="item-header">
-        <div class="item-title">Bachelor of Technology</div>
-        <time class="item-date" datetime="2013">2013 - 2017</time>
+        <h3 class="item-title">Bachelor of Technology</h3>
+        <span class="item-date"><time datetime="2013">2013</time> – <time datetime="2017">2017</time></span>
       </div>
       <div class="item-subtitle">
         Indian Institute of Information Technology, Allahabad

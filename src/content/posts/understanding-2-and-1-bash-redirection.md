@@ -26,7 +26,7 @@ command > output.log 2>&1
 
 I've copied that around for months without really knowing what it meant. I knew it sent the output somewhere for the agent to debug. I knew the `2>&1` only came into the picture when something went wrong. Today I stared at yet another debug-log instruction and finally sat down to understand it. It is much simpler than it looks.
 
-<video src="/assets/images/understanding-2-and-1-bash-redirection/redirect.mp4" poster="/assets/images/understanding-2-and-1-bash-redirection/redirect-poster.png" autoplay loop muted playsinline controls style="width:100%;height:auto;border-radius:8px" aria-label="Animated diagram of output redirection. On the first try, command > output.log sends stdout to the log and the error line to the terminal, so the log has no error. On the second try, 2>&1 points file descriptor 2 at the same file as descriptor 1, and both lines land in output.log."></video>
+<video src="/assets/images/understanding-2-and-1-bash-redirection/redirect.mp4" poster="/assets/images/understanding-2-and-1-bash-redirection/redirect-poster.png" data-autoplay loop muted playsinline controls aria-label="Animated diagram of output redirection. On the first try, command > output.log sends stdout to the log and the error line to the terminal, so the log has no error. On the second try, 2>&1 points file descriptor 2 at the same file as descriptor 1, and both lines land in output.log."></video>
 
 _An illustrative run. With only `> output.log`, the error goes to the terminal and the log has no error in it. Adding `2>&1` points fd 2 at the same file as fd 1, so both lines land in the log. Output lines are examples._
 

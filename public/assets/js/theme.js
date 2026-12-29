@@ -42,7 +42,7 @@
     // Update button active states
     var buttons = document.querySelectorAll('.theme-btn');
     buttons.forEach(function(btn) {
-      btn.classList.toggle('active', btn.dataset.theme === theme);
+      btn.setAttribute('aria-pressed', String(btn.dataset.theme === theme));
     });
 
     // Update syntax highlighting theme if hljs is available
@@ -81,15 +81,14 @@
 
     THEMES.forEach(function(theme) {
       var btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'theme-btn';
       btn.dataset.theme = theme;
       btn.innerHTML = ICONS[theme];
       btn.setAttribute('aria-label', theme.charAt(0).toUpperCase() + theme.slice(1) + ' theme');
       btn.setAttribute('title', theme.charAt(0).toUpperCase() + theme.slice(1) + ' theme');
 
-      if (theme === getCurrentTheme()) {
-        btn.classList.add('active');
-      }
+      btn.setAttribute('aria-pressed', String(theme === getCurrentTheme()));
 
       btn.addEventListener('click', function() {
         setTheme(theme);

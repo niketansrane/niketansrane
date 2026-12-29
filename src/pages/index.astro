@@ -1,6 +1,8 @@
 ---
+import ContentCard from "../components/ContentCard.astro";
+import ProjectCard from "../components/ProjectCard.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getFeaturedProjects, projectUrl } from "../lib/projects";
+import { getFeaturedProjects } from "../lib/projects";
 import {
   displayMonth,
   getPublishedPosts,
@@ -37,7 +39,7 @@ const person = {
   />
 
   <section class="home-intro" aria-labelledby="intro-heading">
-    <h2 id="intro-heading">Building tools for developers.</h2>
+    <h1 id="intro-heading">Building tools for developers.</h1>
     <p>
       I’m a software engineer at Microsoft building AI-powered developer
       productivity tools. I write about AI-assisted development, authentication,
@@ -51,26 +53,18 @@ const person = {
       <a href="/blogs/">View all writing →</a>
     </div>
 
-    <div class="home-list">
+    <div class="posts-list">
       {
         posts.map((post) => (
-          <article class="blog-preview">
-            <a href={postUrl(post)} class="blog-preview-link">
-              <div class="blog-meta">
-                <time
-                  datetime={machineDate(post.data.pubDate)}
-                  class="blog-date"
-                >
-                  {displayMonth(post.data.pubDate)}
-                </time>
-                <span class="blog-reading-time">{post.data.readingTime}</span>
-              </div>
-              <h3>{post.data.title}</h3>
-              <p class="blog-excerpt">
-                {post.data.excerptHome ?? post.data.excerpt}
-              </p>
-            </a>
-          </article>
+          <ContentCard href={postUrl(post)} title={post.data.title}
+            summary={post.data.excerptHome ?? post.data.excerpt} heading="h3">
+            <Fragment slot="meta">
+              <time datetime={machineDate(post.data.pubDate)} class="post-date">
+                {displayMonth(post.data.pubDate)}
+              </time>
+              <span class="post-reading-time">{post.data.readingTime}</span>
+            </Fragment>
+          </ContentCard>
         ))
       }
     </div>
@@ -82,18 +76,8 @@ const person = {
       <a href="/projects/">View all projects →</a>
     </div>
 
-    <div class="home-list">
-      {
-        projects.map((project) => (
-          <article class="blog-preview">
-            <a href={projectUrl(project)} class="blog-preview-link">
-              <p class="project-kind">{project.data.kind}</p>
-              <h3>{project.data.title}</h3>
-              <p class="blog-excerpt">{project.data.description}</p>
-            </a>
-          </article>
-        ))
-      }
+    <div class="posts-list">
+      {projects.map((project) => <ProjectCard {project} heading="h3" compact />)}
     </div>
   </section>
 </BaseLayout>

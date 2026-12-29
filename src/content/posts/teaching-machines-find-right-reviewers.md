@@ -25,7 +25,7 @@ This post walks through the problem, the ML approach, and what I learned while I
 
 _Note: I have used AI to help write portions of this post._
 
-<video src="/assets/images/teaching-machines-find-right-reviewers/reviewer-recommender.mp4" poster="/assets/images/teaching-machines-find-right-reviewers/reviewer-recommender-poster.png" autoplay loop muted playsinline controls style="width:100%;height:auto;border-radius:8px" aria-label="Animated diagram of one PR going through the reviewer recommender. The PR is paired with three candidate reviewers. Signals for sociality, context, interest and expertise are computed over 30, 90 and 180 day windows. A classifier marks reviewers A and B as relevant and the ranker orders them. Reviewer C is new, has no history and is not recommended."></video>
+<video src="/assets/images/teaching-machines-find-right-reviewers/reviewer-recommender.mp4" poster="/assets/images/teaching-machines-find-right-reviewers/reviewer-recommender-poster.png" data-autoplay loop muted playsinline controls aria-label="Animated diagram of one PR going through the reviewer recommender. The PR is paired with three candidate reviewers. Signals for sociality, context, interest and expertise are computed over 30, 90 and 180 day windows. A classifier marks reviewers A and B as relevant and the ranker orders them. Reviewer C is new, has no history and is not recommended."></video>
 
 _One illustrative PR. The system pairs the PR with each candidate, computes signals over 30, 90 and 180 day windows, and ranks the reviewers the classifier marks as relevant. Reviewer C is new, has no history in any window and gets no recommendation. Names and signal strengths are examples._
 

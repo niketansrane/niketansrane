@@ -11,7 +11,7 @@ const links = [
 
 <header class="top-bar">
   <div class="name-section">
-    <h1><a href="/">Niketan Rane</a></h1>
+    <a class="site-brand" href="/" aria-current={pathname === "/" ? "page" : undefined}>Niketan Rane</a>
   </div>
   <nav
     class="contact-links"
@@ -21,8 +21,8 @@ const links = [
       links.map((link) => (
         <a
           href={link.href}
-          class="about-link"
-          aria-current={pathname.startsWith(link.href) ? "page" : undefined}
+          class:list={["nav-link", { "nav-link-active": pathname.startsWith(link.href) }]}
+          aria-current={pathname === link.href ? "page" : undefined}
         >
           {link.label}
         </a>

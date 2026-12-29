@@ -154,7 +154,8 @@ test("migrated standalone pages retain their primary content", async () => {
   const projects = await readFile(routeToFile("/projects/"), "utf8");
   const notFound = await readFile(routeToFile("/404.html"), "utf8");
 
-  assert.equal((about.match(/class="experience-item"/g) ?? []).length, 9);
+  assert.equal((about.match(/class="experience-item"/g) ?? []).length, 7);
+  assert.equal((about.match(/class="post-card post-card-compact"/g) ?? []).length, 2);
   assert.match(about, /src="\/assets\/images\/headshot\.jpg"/);
   assert.equal((projects.match(/class="post-card"/g) ?? []).length, 2);
   assert.match(projects, /Shanashma/);
@@ -234,7 +235,7 @@ test("code contrast and default social preview metadata are production-ready", a
   const home = await readFile(routeToFile("/"), "utf8");
   const image = await readFile(join(ROOT, "assets/images/og-image.png"));
 
-  assert.match(blogCss, /\.prose code\s*\{[^}]*color: var\(--accent-strong\)/s);
+  assert.match(blogCss, /\.prose pre code\s*\{[^}]*color: inherit/s);
   assert.match(astroConfig, /theme: "github-dark-high-contrast"/);
   assert.equal(image.readUInt32BE(16), 1200);
   assert.equal(image.readUInt32BE(20), 630);

@@ -87,4 +87,16 @@ const blogPosting = {
     </footer>
   </article>
   {mermaid && <Mermaid />}
+  <script>
+    const videos = document.querySelectorAll<HTMLVideoElement>(".prose video[data-autoplay]");
+    if (videos.length) {
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      if (!reduceMotion.matches) {
+        videos.forEach((video) => { void video.play().catch(() => { /* Controls remain available. */ }); });
+      }
+      reduceMotion.addEventListener("change", ({ matches }) => {
+        if (matches) videos.forEach((video) => video.pause());
+      });
+    }
+  </script>
 </BaseLayout>
