@@ -41,12 +41,16 @@ for (const route of routes) {
     await page.goto(route);
     await expect(page.locator("main h1")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.getByRole("link", { name: "Subscribe via RSS" })).toHaveAttribute("href", "/feed.xml");
+    await expect(page.locator('footer a[href="/feed.xml"]')).toHaveAccessibleName(/RSS/i);
     const current = page.locator('header.top-bar a[aria-current="page"]');
     if (["/", "/blogs/", "/projects/", "/about/"].includes(route)) {
       await expect(current).toHaveAttribute("href", route);
     } else {
       await expect(current).toHaveCount(0);
+      if (route.startsWith("/blogs/") || route.startsWith("/projects/")) {
+        const section = route.startsWith("/blogs/") ? "/blogs/" : "/projects/";
+        await expect(page.locator('header.top-bar a[aria-current="location"]')).toHaveAttribute("href", section);
+      }
     }
   });
 
@@ -66,7 +70,7 @@ for (const route of routes) {
   });
 }
 
-test("mobile skip link lands below the sticky header", async ({ page }) => {
+test("mobile skip link moves keyboard focus to the main content", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/about/");
   const skipLink = page.getByRole("link", { name: "Skip to main content" });
@@ -75,10 +79,7 @@ test("mobile skip link lands below the sticky header", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#main-content$/);
   await expect(page.locator("main")).toBeFocused();
-  const overlap = await page.evaluate(() =>
-    document.querySelector(".top-bar").getBoundingClientRect().bottom -
-    document.querySelector("main").getBoundingClientRect().top);
-  expect(overlap).toBeLessThanOrEqual(1);
+  await expect(page.locator("main")).toBeInViewport();
 });
 
 test("About has readable links and stacks role dates on narrow screens", async ({ page }) => {
@@ -86,7 +87,8 @@ test("About has readable links and stacks role dates on narrow screens", async (
   await page.goto("/about/");
   await expect(page.getByRole("link", { name: "View my résumé" })).toBeVisible();
   await expect(page.locator("main p").filter({ hasText: "Developer Agents" }).first())
-    .toContainText("recently featured at Microsoft Build 2025");
+    .toContainText("featured at Microsoft Build 2025");
+  await expect(page.getByRole("main").getByRole("link", { name: "Email Niketan" })).toBeInViewport();
   const roleHeaders = page.locator(".experience-item .item-header");
   expect(await roleHeaders.count()).toBeGreaterThan(0);
   for (const row of await roleHeaders.all()) {
@@ -178,10 +180,83 @@ test("Writing filters update the cards and expose their selection", async ({ pag
   }
 });
 
+test("Writing category URLs survive reload, Back, and More writing", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/blogs/?category=personal");
+  const personal = page.getByRole("button", { name: "Personal" });
+  await expect(personal).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("status")).toHaveText("Showing 1 article.");
+  await expect(page.getByRole("status")).toBeInViewport();
+  await page.reload();
+  await expect(personal).toHaveAttribute("aria-pressed", "true");
+  const post = page.getByRole("link", { name: /Returning to Myself/ });
+  await post.click();
+  await expect(page).toHaveURL(/\/returning-to-myself\/\?from=personal$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/returning-to-myself\/$/);
+  await page.goBack();
+  await expect(personal).toHaveAttribute("aria-pressed", "true");
+  await expect(post).toBeFocused();
+  await post.click();
+  await page.getByRole("link", { name: "More writing" }).click();
+  await expect(page).toHaveURL(/\/blogs\/\?category=personal$/);
+  await expect(personal).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Technical" }).click();
+  await expect(page).toHaveURL(/category=technical$/);
+  await page.goBack();
+  await expect(personal).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Writing stays readable without JavaScript and hides inactive controls", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+  try {
+    await page.goto("/blogs/");
+    await expect(page.getByRole("group", { name: "Filter articles by category" })).toHaveCount(0);
+    expect(await page.locator("article[data-category]:visible").count()).toBeGreaterThan(1);
+  } finally {
+    await page.close();
+  }
+});
+
+test("results have row headers and article sections have shareable links", async ({ page }) => {
+  await page.goto(evals);
+  await expect(page.getByRole("rowheader", { name: "Mean time per review" })).toBeVisible();
+  const link = page.getByRole("link", { name: "Permalink to Results table" });
+  await expect(link).toHaveAttribute("href", "#results-table");
+  await link.click();
+  await expect(page).toHaveURL(/#results-table$/);
+  await expect(page.getByRole("heading", { name: "Results table" })).toBeInViewport();
+});
+
+test("home and posts share simple underlined navigation", async ({ page }) => {
+  for (const width of [320, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ["/", bash]) {
+      await page.goto(path);
+      const header = page.locator(".top-bar");
+      await expect(header).toBeVisible();
+      expect((await header.boundingBox()).y).toBe(0);
+      const nav = page.getByRole("navigation", { name: "Main navigation" });
+      await expect(nav.getByRole("link")).toHaveCount(3);
+      for (const name of ["Writing", "Projects", "About"]) {
+        const link = nav.getByRole("link", { name, exact: true });
+        await expect(link).toBeVisible();
+        await expect(link).toHaveCSS("text-decoration-line", "underline");
+      }
+      await expect(page.locator("header .social-links")).toHaveCount(0);
+      await expect(page.locator("footer .social-links a").first()).toBeVisible();
+    }
+  }
+});
+
 test("theme selection is announced and persists when navigating between routes", async ({ page }) => {
   await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("preferred-theme", "sublime"));
+  await page.reload();
   const switcher = page.getByRole("group", { name: "Theme switcher" });
-  for (const [label, expected] of [["Sublime", "sublime"], ["Light", null], ["Dark", "dark"]]) {
+  await expect(switcher.getByRole("button")).toHaveCount(2);
+  await expect(switcher.getByRole("button", { name: "Dark theme" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  for (const [label, expected] of [["Light", null], ["Dark", "dark"]]) {
     await switcher.getByRole("button", { name: `${label} theme` }).click();
     await page.goto("/projects/");
     expect(await page.locator("html").getAttribute("data-theme")).toBe(expected);
@@ -218,7 +293,7 @@ for (const route of ["/", "/about/", "/blogs/", evals]) {
 }
 
 for (const route of routes) {
-  for (const theme of ["light", "dark", "sublime"]) {
+  for (const theme of ["light", "dark"]) {
     test(`${route} ${theme} theme text contrast`, async ({ page }) => {
       await page.addInitScript((theme) => localStorage.setItem("preferred-theme", theme), theme);
       await page.goto(route);

@@ -88,3 +88,50 @@ const blogPosting = {
   {mermaid && <Mermaid />}
 
 </BaseLayout>
+
+<script>
+  const from = new URLSearchParams(location.search).get("from");
+  if (from === "personal" || from === "technical") {
+    const backLink = document.querySelector<HTMLAnchorElement>(".post-content .post-footer .back-link");
+    if (backLink) backLink.href = `/blogs/?category=${from}`;
+  }
+
+  const headings = document.querySelectorAll<HTMLHeadingElement>(
+    ".post-content .prose :is(h2, h3, h4, h5, h6)[id]",
+  );
+
+  for (const heading of headings) {
+    const permalink = document.createElement("a");
+    permalink.className = "post-heading-permalink";
+    permalink.href = `#${encodeURIComponent(heading.id)}`;
+    permalink.setAttribute("aria-label", `Permalink to ${heading.textContent?.trim()}`);
+
+    // Keep the link separate so it does not become part of the heading name.
+    const wrapper = document.createElement("div");
+    wrapper.className = "post-heading-with-permalink";
+    heading.replaceWith(wrapper);
+    wrapper.append(heading, permalink);
+  }
+</script>
+
+<style>
+  .prose :global(.post-heading-with-permalink) {
+    position: relative;
+    padding-inline-end: 1.75rem;
+  }
+
+  .prose :global(.post-heading-permalink) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    font: 1rem/1 var(--reading-sans);
+  }
+
+  .prose :global(.post-heading-permalink)::before {
+    content: "#";
+  }
+</style>

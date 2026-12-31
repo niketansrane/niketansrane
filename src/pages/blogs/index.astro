@@ -12,11 +12,13 @@ const description =
   <div>
     <h1 class="page-title">Writing</h1>
 
-    <div class="category-tabs" role="group" aria-label="Filter articles by category">
+    <div class="category-tabs" role="group" aria-label="Filter articles by category" hidden>
       <button type="button" class="category-tab" data-filter="all" aria-pressed="true">All</button>
       <button type="button" class="category-tab" data-filter="technical" aria-pressed="false">Technical</button>
       <button type="button" class="category-tab" data-filter="personal" aria-pressed="false">Personal</button>
     </div>
+
+    <p class="filter-status" role="status">Showing {posts.length} {posts.length === 1 ? "article" : "articles"}.</p>
 
     <div class="posts-list">
       {
@@ -35,31 +37,61 @@ const description =
       }
     </div>
 
-    <p class="filter-status" role="status"></p>
   </div>
 
   <script is:inline>
     (() => {
-      const tabs = document.querySelectorAll('.category-tab');
-      const posts = document.querySelectorAll('.post-card');
+      const controls = document.querySelector('.category-tabs');
+      const tabs = Array.from(controls.querySelectorAll('[data-filter]'));
+      const posts = Array.from(document.querySelectorAll('.posts-list .post-card'), (card) => ({
+        card,
+        link: card.querySelector('a'),
+        href: card.querySelector('a').getAttribute('href'),
+      }));
       const status = document.querySelector('.filter-status');
+
+      function applyFilter() {
+        const requested = new URL(location.href).searchParams.get('category');
+        const filter = tabs.some((tab) => tab.dataset.filter === requested) ? requested : 'all';
+        tabs.forEach((tab) => tab.setAttribute('aria-pressed', String(tab.dataset.filter === filter)));
+
+        let visibleCount = 0;
+        posts.forEach(({ card, link, href }) => {
+          card.hidden = filter !== 'all' && card.dataset.category !== filter;
+          if (!card.hidden) visibleCount++;
+          const postUrl = new URL(href, location.origin);
+          if (filter !== 'all') postUrl.searchParams.set('from', filter);
+          link.href = postUrl.pathname + postUrl.search;
+        });
+        status.textContent = visibleCount
+          ? `Showing ${visibleCount} ${visibleCount === 1 ? 'article' : 'articles'}.`
+          : 'No posts in this category yet.';
+      }
 
       tabs.forEach((tab) => {
         tab.addEventListener('click', () => {
-          const filter = tab.getAttribute('data-filter');
-          tabs.forEach((item) => item.setAttribute('aria-pressed', String(item === tab)));
-
-          let visibleCount = 0;
-          posts.forEach((post) => {
-            const visible = filter === 'all' || post.getAttribute('data-category') === filter;
-            post.hidden = !visible;
-            if (visible) visibleCount++;
-          });
-          status.textContent = visibleCount
-            ? `Showing ${visibleCount} ${visibleCount === 1 ? 'article' : 'articles'}.`
-            : 'No posts in this category yet.';
+          const url = new URL(location.href);
+          if (tab.dataset.filter === 'all') url.searchParams.delete('category');
+          else url.searchParams.set('category', tab.dataset.filter);
+          if (url.href !== location.href) history.pushState(null, '', url);
+          applyFilter();
         });
       });
+      for (const { link, href } of posts) {
+        link.addEventListener('click', (event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          history.replaceState({ ...history.state, writingReturnFocus: href }, '');
+        });
+      }
+      addEventListener('popstate', applyFilter);
+      addEventListener('pageshow', (event) => {
+        applyFilter();
+        if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+        const previous = posts.find(({ href }) => href === history.state?.writingReturnFocus);
+        if (previous && !previous.card.hidden) previous.link.focus({ preventScroll: true });
+      });
+      applyFilter();
+      controls.hidden = false;
     })();
   </script>
 </BaseLayout>

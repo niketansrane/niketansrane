@@ -1,6 +1,4 @@
 ---
-import SocialLinks from "./SocialLinks.astro";
-
 const pathname = Astro.url.pathname;
 const links = [
   { href: "/blogs/", label: "Writing" },
@@ -10,24 +8,21 @@ const links = [
 ---
 
 <header class="top-bar">
-  <div class="name-section">
-    <a class="site-brand" href="/" aria-current={pathname === "/" ? "page" : undefined}>Niketan Rane</a>
-  </div>
-  <nav
-    class="contact-links"
-    aria-label="Main navigation and social media links"
-  >
+  <a class="site-brand" href="/" aria-current={pathname === "/" ? "page" : undefined}>Niketan Rane</a>
+  <nav class="contact-links" aria-label="Main navigation">
     {
-      links.map((link) => (
-        <a
-          href={link.href}
-          class:list={["nav-link", { "nav-link-active": pathname.startsWith(link.href) }]}
-          aria-current={pathname === link.href ? "page" : undefined}
-        >
-          {link.label}
-        </a>
-      ))
+      links.map((link) => {
+        const current = pathname === link.href ? "page" : pathname.startsWith(link.href) ? "location" : undefined;
+        return (
+          <a
+            href={link.href}
+            class:list={["nav-link", { "nav-link-active": current !== undefined }]}
+            aria-current={current}
+          >
+            {link.label}
+          </a>
+        );
+      })
     }
-    <SocialLinks />
   </nav>
 </header>

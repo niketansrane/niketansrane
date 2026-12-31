@@ -45,12 +45,6 @@ const { title, description, image, imageAlt, type, pubDate, tags, noindex, readi
     </div>
     <script is:inline src="/assets/js/theme.js"></script>
     <script>
-      const header = document.querySelector<HTMLElement>(".top-bar");
-      if (header) {
-        const updateOffset = () => document.documentElement.style.setProperty("--sticky-header-height", `${header.offsetHeight}px`);
-        updateOffset();
-        new ResizeObserver(updateOffset).observe(header);
-      }
       document.querySelectorAll<HTMLElement>(".table-scroll").forEach((wrapper) => {
         const table = wrapper.querySelector("table");
         if (!table) return;

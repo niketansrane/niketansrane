@@ -12,10 +12,41 @@ const { href, title, summary, heading: Heading = 'h2', category, compact = false
 ---
 
 <article class:list={["post-card", { "post-card-compact": compact }]} data-category={category}>
-  <a href={href} class="post-link">
-    {Astro.slots.has("meta") && <div class="post-meta"><slot name="meta" /></div>}
-    <Heading class="post-title">{title}</Heading>
-    <p class="post-excerpt">{summary}</p>
-    <slot />
-  </a>
+  {Astro.slots.has("meta") && <div class="post-meta"><slot name="meta" /></div>}
+  <Heading class="post-title"><a href={href}>{title}</a></Heading>
+  <p class="post-excerpt">{summary}</p>
+  <slot />
 </article>
+
+<style>
+  .post-card {
+    position: relative;
+    padding: var(--space-lg);
+  }
+
+  .post-card-compact {
+    padding: var(--space-md);
+  }
+
+  .post-title a {
+    color: inherit;
+  }
+
+  .post-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+  }
+
+  .post-title a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 480px) {
+    .post-card {
+      padding: var(--space-md);
+    }
+  }
+</style>

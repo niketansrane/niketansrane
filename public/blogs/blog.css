@@ -28,40 +28,8 @@
     --border-strong: #717365;
     --reading-code-panel: var(--bg-secondary);
 }
-[data-theme="sublime"] .reading-page {
-    --bg-primary: #272822;
-    --bg-secondary: #34352c;
-    --bg-tertiary: #38392f;
-    --text-primary: #f0eee3;
-    --text-secondary: #c1bdac;
-    --text-muted: #c1bdac;
-    --link: #9ed5de;
-    --accent-strong: #f4a8d1;
-    --border: #56584b;
-    --border-strong: #717363;
-    --reading-code-panel: var(--bg-secondary);
-}
 
 .reading-page .container { max-width: 43rem; padding: 0 1rem 2rem; }
-.reading-page .top-bar {
-    position: static;
-    padding: 1.15rem 0;
-    margin: 0;
-    border: 0;
-    box-shadow: none;
-    align-items: baseline;
-}
-.reading-page .site-brand, .reading-page .nav-link {
-    font: .9rem/1.5 var(--reading-sans);
-    text-decoration: underline;
-    text-underline-offset: .18em;
-}
-.reading-page .contact-links .nav-link { color: var(--link); }
-.reading-page .contact-links .nav-link-active { font-weight: 600; }
-.reading-page .contact-links > .social-links { display: none; }
-.reading-page .theme-switcher { background: transparent; padding: 0; }
-.reading-page .theme-btn[aria-pressed="true"] { background: var(--bg-secondary); }
-.reading-page #main-content { scroll-margin-top: 1rem; }
 .reading-page .site-footer { font-family: var(--reading-sans); }
 
 .post-header { margin: clamp(2rem, 8vw, 4.65rem) 0 1.8rem; }
@@ -91,8 +59,11 @@
 .prose pre { background: var(--bg-secondary); padding: .85rem; margin: 1.4rem 0; border-radius: .2rem; overflow-x: auto; overflow-wrap: normal; }
 .prose pre code { background: none; padding: 0; color: inherit; }
 .prose pre.astro-code { background-color: var(--reading-code-panel) !important; border: 1px solid var(--border); }
-:is([data-theme="dark"], [data-theme="sublime"]) .astro-code,
-:is([data-theme="dark"], [data-theme="sublime"]) .astro-code span { color: var(--shiki-dark) !important; }
+[data-theme="dark"] .astro-code,
+[data-theme="dark"] .astro-code span { color: var(--shiki-dark) !important; }
+.prose pre.mermaid > svg { display: block; margin-inline: auto; }
+.prose .mermaid-scroll-hint { margin: 1.4rem 0 0; color: var(--text-secondary); font: .89rem/1.5 var(--reading-sans); }
+.prose .mermaid-scroll-hint:not([hidden]) + pre.mermaid { margin-block-start: .35rem; }
 .prose img, .prose video { display: block; max-width: 100%; height: auto; margin: 1.4rem 0; border-radius: .2rem; }
 .prose video { width: 100%; background: var(--bg-secondary); }
 .prose .table-scroll { overflow-x: auto; margin: 1.4rem 0; }

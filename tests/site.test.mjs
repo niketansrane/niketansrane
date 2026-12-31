@@ -227,13 +227,12 @@ test("unused ship skill is removed and social icons are monochrome", async () =>
   assert.match(siteCss, /\.social-links a\{[^}]*color:var\(--text-primary\)/);
 });
 
-test("header has balanced spacing, compact icons, and a mobile-safe layout", async () => {
+test("header navigation can wrap and uses compact theme icons", async () => {
   const css = await readFile(join(PROJECT_ROOT, "public/assets/css/site.css"), "utf8");
-  assert.match(css, /\.top-bar\{[^}]*padding:var\(--space-sm\) var\(--space-md\) var\(--space-lg\)/);
-  assert.match(css, /\.top-bar\{[^}]*position:sticky;[^}]*top:0;/);
+  assert.match(css, /\.top-bar\{[^}]*flex-wrap:wrap/);
+  assert.match(css, /\.contact-links\{[^}]*flex-wrap:wrap/);
   assert.match(css, /\.social-links svg\{width:17px;height:17px/);
   assert.match(css, /\.theme-btn svg\{width:14px;height:14px/);
-  assert.match(css, /\.contact-links > \.social-links\{display:none\}/);
 });
 
 test("code contrast and default social preview metadata are production-ready", async () => {

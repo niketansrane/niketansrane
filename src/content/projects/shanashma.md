@@ -16,11 +16,11 @@ image: /assets/images/shanashma.png
 imageAlt: Shanashma, a whetstone engraved with the project name
 ---
 
-![Shanashma, a whetstone engraved with the project name](/assets/images/shanashma.png)
-
 Shanashma is a Claude Code plugin marketplace. Its name means *whetstone*: the goal is not to replace the tools a team already uses, but to sharpen them with focused workflows.
 
 Its first plugin, **ado-flow**, brings everyday Azure DevOps work into the terminal while remembering how a team organizes projects, work items, repositories, areas, and iterations.
+
+![Claude Code’s slash-command menu showing ado-flow commands for work items, pull requests, and pipelines](/assets/images/ado-flow-screenshot.png)
 
 ## Why I built it
 
@@ -37,13 +37,13 @@ My work items and repositories often live in different Azure DevOps projects. Ge
 
 ## Install
 
-Add the marketplace and then install the plugin from inside Claude Code:
+Add the marketplace and then install the plugin from inside Claude Code.
+
+**On narrow screens, scroll the command block sideways to see the full marketplace URL.**
 
 ```bash
 /plugin marketplace add https://github.com/niketansrane/shanashma
 /plugin install ado-flow@shanashma
 ```
-
-![ado-flow commands available in Claude Code](/assets/images/ado-flow-screenshot.png)
 
 For the design story and trade-offs, read [Shanashma – A Claude Code Plugin Marketplace for Azure DevOps](/blogs/shanashma-claude-code-plugin-azure-devops/).

@@ -118,16 +118,23 @@ A few rules made the judge trustworthy enough to gate on:
 
 Every comparison we share uses the same table: one row per metric, one column per version, and the best value in each row highlighted. There are no deltas and no confidence intervals in this table. The statistics go underneath, for people who want them.
 
-| Metric                                | Version A | Version B |
-| ------------------------------------- | --------: | --------: |
-| Recall (known bugs found)             |       32% |    🟢 50% |
-| Mean time per review                  | 🟢 10 min |    20 min |
-| p90 time per review                   | 🟢 15 min |    35 min |
-| Cost per review (index)               |       100 |     🟢 95 |
-| LLM calls per review                  |       100 |     🟢 90 |
-| Comments posted per review            |    🟢 4.1 |       4.6 |
-| Critical and high comments per review |       1.2 |       1.2 |
-| Words per sentence in comments        |     🟢 15 |        19 |
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table">
+<table>
+  <thead>
+    <tr><th scope="col">Metric</th><th scope="col" align="right">Version A</th><th scope="col" align="right">Version B</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Recall (known bugs found)</th><td align="right">32%</td><td align="right">🟢 50%</td></tr>
+    <tr><th scope="row">Mean time per review</th><td align="right">🟢 10 min</td><td align="right">20 min</td></tr>
+    <tr><th scope="row">p90 time per review</th><td align="right">🟢 15 min</td><td align="right">35 min</td></tr>
+    <tr><th scope="row">Cost per review (index)</th><td align="right">100</td><td align="right">🟢 95</td></tr>
+    <tr><th scope="row">LLM calls per review</th><td align="right">100</td><td align="right">🟢 90</td></tr>
+    <tr><th scope="row">Comments posted per review</th><td align="right">🟢 4.1</td><td align="right">4.6</td></tr>
+    <tr><th scope="row">Critical and high comments per review</th><td align="right">1.2</td><td align="right">1.2</td></tr>
+    <tr><th scope="row">Words per sentence in comments</th><td align="right">🟢 15</td><td align="right">19</td></tr>
+  </tbody>
+</table>
+</div>
 
 _Illustrative values, not real results._
 

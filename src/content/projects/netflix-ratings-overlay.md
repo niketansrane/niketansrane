@@ -1,7 +1,7 @@
 ---
 slug: netflix-ratings-overlay
 title: Netflix Ratings Overlay
-description: A Chrome extension that shows IMDb and Rotten Tomatoes ratings directly on Netflix posters and hero banners.
+description: A desktop Chrome extension that shows IMDb and Rotten Tomatoes ratings when you hover over Netflix posters and hero banners.
 kind: Browser extension
 stack:
   - JavaScript

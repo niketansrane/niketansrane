@@ -46,22 +46,6 @@
   --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.22);
 }
 
-/* Sublime Theme (Monokai-inspired) */
-[data-theme="sublime"] {
-  --bg-primary: #272822;
-  --bg-secondary: #3e3d32;
-  --bg-tertiary: #49483e;
-  --text-primary: #f8f8f2;
-  --text-secondary: #a6a6a6;
-  --text-muted: #a39e87;
-  --border: #49483e;
-  --border-strong: #5a584e;
-  --accent: #f92672; /* Monokai pink - decorative use (3.93:1 on bg) */
-  --accent-strong: #ff79c6; /* Lighter pink for text/focus/active states - 6.23:1 on bg */
-  --link: #66d9ef; /* Monokai cyan - 9.01:1 on bg */
-  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.24);
-}
-
 /* Global reset */
 * {
   margin: 0;
@@ -74,7 +58,7 @@ html {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-body, a, svg, .theme-switcher {
+body, a, .social-links svg, .theme-btn svg, .theme-switcher {
   transition: background-color 0.3s ease, color 0.3s ease, fill 0.3s ease, border-color 0.3s ease;
 }
 
@@ -84,7 +68,7 @@ body {
   line-height: 1.6;
   color: var(--text-primary);
   background: var(--bg-primary);
-  padding: var(--space-lg);
+  padding: 0 var(--space-lg) var(--space-lg);
 }
 
 /* Smooth scrolling */
@@ -112,7 +96,8 @@ a:hover {
 /* Focus styles for keyboard accessibility */
 a:focus-visible,
 button:focus-visible,
-.table-scroll:focus-visible {
+.table-scroll:focus-visible,
+pre.mermaid:focus-visible {
   outline: 2px solid var(--accent-strong);
   outline-offset: 2px;
 }
@@ -143,7 +128,10 @@ button:focus-visible,
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  }
+  /* A nonzero global duration transitions Mermaid's SVG geometry during measurement. */
+  html, body, a, .social-links svg, .theme-btn svg, .theme-switcher, .skip-link, .post-card {
+    transition: none !important;
   }
 }
 

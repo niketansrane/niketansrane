@@ -83,10 +83,8 @@ const imageDimensions = imageURL.origin === canonicalURL.origin
 <script is:inline>
   (function () {
     try {
-      var theme = localStorage.getItem("preferred-theme") || "dark";
-      if (theme === "dark" || theme === "sublime") {
-        document.documentElement.setAttribute("data-theme", theme);
-      }
+      if (localStorage.getItem("preferred-theme") === "light") return;
+      document.documentElement.setAttribute("data-theme", "dark");
     } catch (e) {}
   })();
 </script>

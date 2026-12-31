@@ -70,7 +70,6 @@ This is the whole recommendation pipeline:
 ```mermaid
 ---
 config:
-  theme: neutral
   layout: dagre
   look: classic
 ---
@@ -113,12 +112,6 @@ flowchart TB
     P -- Yes --> RR
     P -- No --> NR
     RR --> RANK
-
-    style Input fill:#e1f5fe
-    style Features fill:#fff3e0
-    style Temporal fill:#f3e5f5
-    style Model fill:#e8f5e9
-    style Output fill:#fce4ec
 ```
 
 ## Rolling time windows
