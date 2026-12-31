@@ -161,8 +161,8 @@ test("migrated standalone pages retain their primary content", async () => {
   const projects = await readFile(routeToFile("/projects/"), "utf8");
   const notFound = await readFile(routeToFile("/404.html"), "utf8");
 
-  assert.equal((about.match(/class="experience-item"/g) ?? []).length, 7);
-  assert.equal((about.match(/class="post-card post-card-compact"/g) ?? []).length, 2);
+  assert.match(about, /Things I’ve built/);
+  assert.match(about, /Evals for AI code reviewers/);
   assert.match(about, /src="\/assets\/images\/headshot\.jpg"/);
   assert.equal((projects.match(/class="post-card"/g) ?? []).length, 2);
   assert.match(projects, /Shanashma/);
@@ -189,7 +189,6 @@ test("project collection drives homepage, listing, detail routes, and sitemap", 
   const routes = new Set(contract.routes);
   const home = await readFile(routeToFile("/"), "utf8");
   const listing = await readFile(routeToFile("/projects/"), "utf8");
-  const about = await readFile(routeToFile("/about/"), "utf8");
   const sitemap = await readFile(routeToFile("/sitemap.xml"), "utf8");
 
   for (const slug of await projectSlugs()) {
@@ -198,7 +197,6 @@ test("project collection drives homepage, listing, detail routes, and sitemap", 
     assert.equal(routes.has(route), true, `${route} is missing from the URL contract`);
     assert.ok(home.includes(`href="${route}"`), `${route} is missing from the homepage`);
     assert.ok(listing.includes(`href="${route}"`), `${route} is missing from the project listing`);
-    assert.ok(about.includes(`href="${route}"`), `${route} is missing from the About page`);
     assert.ok(sitemap.includes(absolute), `${route} is missing from the sitemap`);
     assert.equal(await isFile(routeToFile(route)), true, `${route} was not generated`);
   }

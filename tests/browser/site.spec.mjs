@@ -82,7 +82,7 @@ test("mobile skip link moves keyboard focus to the main content", async ({ page 
   await expect(page.locator("main")).toBeInViewport();
 });
 
-test("About surfaces contact and résumé on mobile and stacks role dates", async ({ page }) => {
+test("About surfaces contact and résumé on mobile and links work to related writing", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/about/");
   const main = page.getByRole("main");
@@ -90,14 +90,14 @@ test("About surfaces contact and résumé on mobile and stacks role dates", asyn
   await expect(social.getByRole("link")).toHaveCount(5);
   await expect(social.getByRole("link", { name: "View Niketan's resume" })).toBeInViewport();
   await expect(social.getByRole("link", { name: "Compose in Gmail" })).toBeInViewport();
-  await expect(main.getByRole("link", { name: /Microsoft Build 2025/ })).toHaveAttribute("href", /^https:\/\/devblogs\.microsoft\.com\//);
-  const roleHeaders = page.locator(".experience-item .item-header");
-  expect(await roleHeaders.count()).toBeGreaterThan(0);
-  for (const row of await roleHeaders.all()) {
-    const title = await row.getByRole("heading").boundingBox();
-    const dates = await row.locator(".item-date").boundingBox();
-    expect(dates.y).toBeGreaterThanOrEqual(title.y + title.height);
-  }
+  await expect(main).toContainText("my posts on this site");
+  const work = main.getByRole("list", { name: "Things I’ve built" });
+  await expect(work.getByRole("listitem").first()).toHaveCSS("border-top-width", "1px");
+  await expect(work.getByRole("link", { name: "Explore Shanashma" })).toHaveAttribute("href", "/projects/shanashma/");
+  await expect(main.getByRole("link", { name: "Read the reviewer assignment story" }))
+    .toHaveAttribute("href", "/blogs/teaching-machines-find-right-reviewers/");
+  await work.getByRole("link", { name: "Read the evals playbook" }).click();
+  await expect(page).toHaveURL(new RegExp(`${evals}$`));
 });
 
 test("tables fit naturally and support keyboard scrolling if their content grows", async ({ page }) => {
