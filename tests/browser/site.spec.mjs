@@ -82,13 +82,15 @@ test("mobile skip link moves keyboard focus to the main content", async ({ page 
   await expect(page.locator("main")).toBeInViewport();
 });
 
-test("About has readable links and stacks role dates on narrow screens", async ({ page }) => {
+test("About surfaces contact and résumé on mobile and stacks role dates", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/about/");
-  await expect(page.getByRole("link", { name: "View my résumé" })).toBeVisible();
-  await expect(page.locator("main p").filter({ hasText: "Developer Agents" }).first())
-    .toContainText("featured at Microsoft Build 2025");
-  await expect(page.getByRole("main").getByRole("link", { name: "Email Niketan" })).toBeInViewport();
+  const main = page.getByRole("main");
+  const social = main.getByRole("group", { name: "Social and profile links" });
+  await expect(social.getByRole("link")).toHaveCount(5);
+  await expect(social.getByRole("link", { name: "View Niketan's resume" })).toBeInViewport();
+  await expect(social.getByRole("link", { name: "Compose in Gmail" })).toBeInViewport();
+  await expect(main.getByRole("link", { name: /Microsoft Build 2025/ })).toHaveAttribute("href", /^https:\/\/devblogs\.microsoft\.com\//);
   const roleHeaders = page.locator(".experience-item .item-header");
   expect(await roleHeaders.count()).toBeGreaterThan(0);
   for (const row of await roleHeaders.all()) {
@@ -248,20 +250,72 @@ test("home and posts share simple underlined navigation", async ({ page }) => {
   }
 });
 
-test("theme selection is announced and persists when navigating between routes", async ({ page }) => {
+test("footer icons stay together in one row on home, About, and posts", async ({ page }) => {
+  for (const width of [320, 375, 769, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const route of ["/", "/about/", evals]) {
+      await page.goto(route);
+      const links = page.locator(".site-footer .social-links a");
+      await expect(links).toHaveCount(5);
+      const tops = await links.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
+      expect(new Set(tops).size, `${route} at ${width}px`).toBe(1);
+    }
+  }
+});
+
+test("homepage and footer social icons are labeled and animate only with motion enabled", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const intro = page.locator(".home-intro");
+  const social = intro.getByRole("group", { name: "Social and profile links" });
+  await expect(social.getByRole("link")).toHaveCount(5);
+  await expect(social.getByRole("link", { name: "View Niketan's resume" })).toBeVisible();
+  await expect(intro.getByRole("link", { name: "Blog", exact: true })).toHaveCount(0);
+  const gmail = new URL(await social.getByRole("link", { name: "Compose in Gmail" }).getAttribute("href"));
+  expect(gmail.hostname).toBe("mail.google.com");
+  expect(gmail.searchParams.get("to")).toBe("niketan.iiita@gmail.com");
+
+  const footer = page.locator(".site-footer .social-links");
+  for (const [name, animation] of [
+    ["LinkedIn profile", "mutual-connection"], ["X profile", "crossing-traces"],
+    ["GitHub profile", "diff-review-mark"], ["Compose in Gmail", "paper-tuck-note"],
+    ["View Niketan's resume", "sheet-lift-back"],
+  ]) {
+    const link = footer.getByRole("link", { name, exact: true });
+    await link.hover();
+    const effect = link.locator(".social-motion");
+    await expect.poll(() => effect.evaluate((node) => getComputedStyle(node, "::before").animationName))
+      .toBe(animation);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const linkedin = social.getByRole("link", { name: "LinkedIn profile" });
+  await linkedin.hover();
+  await expect.poll(() => linkedin.locator(".social-motion").evaluate((node) =>
+    getComputedStyle(node, "::before").animationName)).toBe("none");
+});
+
+test("one theme button swaps its icon and action label and keeps the selected theme", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("preferred-theme", "sublime"));
   await page.reload();
-  const switcher = page.getByRole("group", { name: "Theme switcher" });
-  await expect(switcher.getByRole("button")).toHaveCount(2);
-  await expect(switcher.getByRole("button", { name: "Dark theme" })).toHaveAttribute("aria-pressed", "true");
+  const toggle = page.getByRole("navigation", { name: "Main navigation" }).getByRole("button");
+  await expect(toggle).toHaveCount(1);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  for (const [label, expected] of [["Light", null], ["Dark", "dark"]]) {
-    await switcher.getByRole("button", { name: `${label} theme` }).click();
-    await page.goto("/projects/");
-    expect(await page.locator("html").getAttribute("data-theme")).toBe(expected);
-    await expect(switcher.getByRole("button", { pressed: true })).toHaveAccessibleName(`${label} theme`);
-  }
+  await expect(toggle).toHaveAccessibleName("Switch to light theme");
+  const icon = await toggle.locator("path").getAttribute("d");
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAccessibleName("Switch to dark theme");
+  await expect(toggle.locator("path")).not.toHaveAttribute("d", icon);
+  await page.goto("/projects/");
+  expect(await page.locator("html").getAttribute("data-theme")).toBeNull();
+  await expect(toggle).toHaveAccessibleName("Switch to dark theme");
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(toggle).toHaveAccessibleName("Switch to light theme");
+  await expect(toggle.locator("path")).toHaveAttribute("d", icon);
 });
 
 test("code panels and their foreground follow the reader's theme", async ({ page }) => {
@@ -274,7 +328,7 @@ test("code panels and their foreground follow the reader's theme", async ({ page
   });
   const light = await style();
   expect(light[1]).toBe("rgb(249, 248, 243)");
-  await page.getByRole("button", { name: "Dark theme" }).click();
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await expect.poll(style).not.toEqual(light);
   expect(await style()).toEqual(["rgb(240, 243, 246)", "rgb(43, 45, 38)"]);
 });

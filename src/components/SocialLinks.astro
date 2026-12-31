@@ -4,6 +4,8 @@ interface Props {
 }
 
 const { includeResume = false } = Astro.props;
+const gmailUrl = new URL("https://mail.google.com/mail/");
+gmailUrl.search = new URLSearchParams({ view: "cm", fs: "1", to: "niketan.iiita@gmail.com" }).toString();
 const resumeUrl =
   "https://docs.google.com/document/d/1hemqPU0I-QK_bORctt4F4RR-npnS_ZOESSLOH08g0F0";
 ---
@@ -17,6 +19,7 @@ const resumeUrl =
     title="LinkedIn"
     data-platform="linkedin"
   >
+    <span class="social-motion" aria-hidden="true"></span>
     <svg
       viewBox="0 0 24 24"
       xmlns="http://www.w3.org/2000/svg"
@@ -35,6 +38,7 @@ const resumeUrl =
     title="X / Twitter"
     data-platform="twitter"
   >
+    <span class="social-motion" aria-hidden="true"></span>
     <svg
       viewBox="0 0 24 24"
       xmlns="http://www.w3.org/2000/svg"
@@ -53,6 +57,7 @@ const resumeUrl =
     title="GitHub"
     data-platform="github"
   >
+    <span class="social-motion" aria-hidden="true"><span></span></span>
     <svg
       viewBox="0 0 24 24"
       xmlns="http://www.w3.org/2000/svg"
@@ -64,11 +69,14 @@ const resumeUrl =
     </svg>
   </a>
   <a
-    href="mailto:niketan.iiita@gmail.com"
-    aria-label="Email Niketan"
-    title="Email"
+    href={gmailUrl.href}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Compose in Gmail"
+    title="Compose in Gmail"
     data-platform="email"
   >
+    <span class="social-motion" aria-hidden="true"></span>
     <svg
       viewBox="0 0 24 24"
       xmlns="http://www.w3.org/2000/svg"
@@ -89,6 +97,7 @@ const resumeUrl =
         title="Resume"
         data-platform="resume"
       >
+        <span class="social-motion" aria-hidden="true"></span>
         <svg
           class="resume-icon"
           viewBox="0 0 24 24"
@@ -102,3 +111,175 @@ const resumeUrl =
     )
   }
 </div>
+
+<style>
+  /* The effects share a centered stage, scaled to the live logo size. */
+  .social-links a { position: relative; isolation: isolate; }
+  .social-motion {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%) scale(.67);
+    pointer-events: none;
+    z-index: 1;
+    --motion-accent: var(--accent-strong);
+    --motion-muted: var(--text-muted);
+  }
+  .social-motion span, .social-motion::before, .social-motion::after { position: absolute; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Mutual Connection: branches draw out from the stationary LinkedIn mark. */
+    [data-platform="linkedin"]:is(:hover, :focus-visible, :active) .social-motion::before,
+    [data-platform="linkedin"]:is(:hover, :focus-visible, :active) .social-motion::after {
+      content: "";
+      inset: 19px auto auto 22px;
+      width: 13px;
+      height: 6px;
+      transform-origin: left center;
+      background:
+        radial-gradient(circle, var(--motion-accent) 2px, transparent 2.6px) right center / 6px 6px no-repeat,
+        linear-gradient(var(--motion-muted), var(--motion-accent)) left center / 10px 1px no-repeat;
+      animation: mutual-connection 750ms ease-out var(--motion-delay, 0ms) both;
+    }
+    [data-platform="linkedin"] .social-motion::before { transform: translate(-15px, -4px) rotate(198deg); }
+    [data-platform="linkedin"] .social-motion::after {
+      transform: translate(15px, 4px) rotate(18deg);
+      --motion-delay: 65ms;
+    }
+
+    /* Crossing Traces: two streaks pass in opposite directions along the X. */
+    [data-platform="twitter"]:is(:hover, :focus-visible, :active) .social-motion::before,
+    [data-platform="twitter"]:is(:hover, :focus-visible, :active) .social-motion::after {
+      content: "";
+      inset: 50% auto auto 50%;
+      width: 14px;
+      height: 2px;
+      border-radius: 999px;
+      animation: crossing-traces 590ms cubic-bezier(.44, .03, .56, .97) var(--motion-delay, 0ms) both;
+    }
+    [data-platform="twitter"] .social-motion::before {
+      --trace-angle: 52deg;
+      --trace-travel: 24px;
+      background: linear-gradient(90deg, transparent, var(--motion-accent) 85%, transparent);
+    }
+    [data-platform="twitter"] .social-motion::after {
+      --trace-angle: -49deg;
+      --trace-travel: -24px;
+      background: linear-gradient(270deg, transparent, var(--motion-muted) 85%, transparent);
+      --motion-delay: 28ms;
+    }
+
+    /* Diff Review: a scan line reveals the old and new marks. */
+    [data-platform="github"]:is(:hover, :focus-visible, :active) svg {
+      animation: diff-review-highlight 690ms linear;
+    }
+    [data-platform="github"]:is(:hover, :focus-visible, :active) .social-motion::before,
+    [data-platform="github"]:is(:hover, :focus-visible, :active) .social-motion::after {
+      content: "";
+      inset: 7px auto auto 2px;
+      width: 7px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--motion-muted);
+      animation: diff-review-mark 530ms ease-out 90ms both;
+    }
+    [data-platform="github"]:is(:hover, :focus-visible, :active) .social-motion::after {
+      inset: 32px 2px auto auto;
+      height: 8px;
+      background:
+        linear-gradient(var(--motion-accent), var(--motion-accent)) center / 7px 2px no-repeat,
+        linear-gradient(var(--motion-accent), var(--motion-accent)) center / 2px 7px no-repeat;
+      animation-duration: 380ms;
+      animation-delay: 350ms;
+    }
+    [data-platform="github"]:is(:hover, :focus-visible, :active) .social-motion span {
+      inset: 8px 3px auto;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--motion-accent) 15% 85%, transparent);
+      animation: diff-review-scan 530ms ease-in-out both;
+    }
+
+    /* Paper Tuck: a small lined note drops into the Gmail mark. */
+    [data-platform="email"]:is(:hover, :focus-visible, :active) svg {
+      animation: paper-tuck-logo 680ms ease-in-out;
+    }
+    [data-platform="email"]:is(:hover, :focus-visible, :active) .social-motion::before {
+      content: "";
+      inset: 50% auto auto 50%;
+      width: 12px;
+      height: 13px;
+      border: 1px solid var(--motion-accent);
+      border-radius: 2px;
+      background:
+        linear-gradient(var(--motion-muted), var(--motion-muted)) 2px 3px / 6px 1px no-repeat,
+        linear-gradient(var(--motion-muted), var(--motion-muted)) 2px 6px / 4px 1px no-repeat;
+      animation: paper-tuck-note 680ms ease-in-out both;
+    }
+
+    /* Sheet Lift: the résumé lifts to reveal a second sheet behind it. */
+    [data-platform="resume"] .social-motion { z-index: -1; }
+    [data-platform="resume"]:is(:hover, :focus-visible, :active) svg {
+      animation: sheet-lift-front 740ms cubic-bezier(.2, .75, .3, 1);
+    }
+    [data-platform="resume"]:is(:hover, :focus-visible, :active) .social-motion::before {
+      content: "";
+      inset: 13px auto auto 15px;
+      width: 20px;
+      height: 24px;
+      border: solid var(--motion-muted);
+      border-width: 0 1.5px 1.5px 0;
+      border-radius: 0 0 3px 0;
+      animation: sheet-lift-back 740ms ease both;
+    }
+  }
+
+  @keyframes mutual-connection {
+    0%, 8% { opacity: 0; clip-path: inset(0 100% 0 0); }
+    38%, 66% { opacity: 1; clip-path: inset(0); }
+    100% { opacity: 0; clip-path: inset(0); }
+  }
+  @keyframes crossing-traces {
+    0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--trace-angle)) translateX(calc(-1 * var(--trace-travel))) scaleX(.5); }
+    26% { opacity: .8; }
+    50% { transform: translate(-50%, -50%) rotate(var(--trace-angle)) scaleX(1); }
+    73% { opacity: .65; }
+    100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--trace-angle)) translateX(var(--trace-travel)) scaleX(.5); }
+  }
+  @keyframes diff-review-highlight {
+    0%, 100% { filter: none; }
+    40%, 61% { filter: drop-shadow(0 0 2px var(--motion-accent)); }
+  }
+  @keyframes diff-review-mark {
+    0%, 100% { opacity: 0; }
+    15%, 64% { opacity: 1; }
+  }
+  @keyframes diff-review-scan {
+    0% { opacity: 0; transform: translateY(0); }
+    16% { opacity: 1; }
+    75% { opacity: .9; transform: translateY(28px); }
+    100% { opacity: 0; transform: translateY(28px); }
+  }
+  @keyframes paper-tuck-logo {
+    0%, 42%, 100% { transform: none; }
+    64% { transform: translateY(1px) scaleY(.95); }
+    82% { transform: translateY(-.5px); }
+  }
+  @keyframes paper-tuck-note {
+    0% { opacity: 0; transform: translate(-50%, -19px); clip-path: inset(0); }
+    24% { opacity: 1; transform: translate(-50%, -21px); clip-path: inset(0); }
+    46% { opacity: 1; transform: translate(-50%, -15px); clip-path: inset(0 0 3px); }
+    68%, 100% { opacity: 0; transform: translate(-50%, -5px); clip-path: inset(0 0 100%); }
+  }
+  @keyframes sheet-lift-front {
+    0%, 100% { translate: 0 0; rotate: 0deg; }
+    38% { translate: -3px -4px; rotate: -9deg; }
+    57% { translate: -2px -3px; rotate: -7deg; }
+    84% { translate: 0 1px; rotate: 1deg; }
+  }
+  @keyframes sheet-lift-back {
+    0%, 100% { opacity: 0; scale: .8; }
+    38%, 57% { opacity: .8; scale: 1; }
+    80% { opacity: 0; scale: .95; }
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import ProjectCard from "../components/ProjectCard.astro";
+import SocialLinks from "../components/SocialLinks.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getProjects } from "../lib/projects";
 
@@ -33,14 +34,7 @@ const description =
       AI-powered developer productivity tools that help developers ship their
       products and features faster.
     </p>
-    <p>
-      <a href="mailto:niketan.iiita@gmail.com">Email Niketan</a> ·
-      <a
-        href="https://docs.google.com/document/d/1hemqPU0I-QK_bORctt4F4RR-npnS_ZOESSLOH08g0F0"
-        target="_blank"
-        rel="noopener noreferrer"
-      >View my résumé</a>
-    </p>
+    <SocialLinks includeResume />
     <p>
       If you want to talk developer experience, AI for developer productivity,
       or cricket, I'm always up for a good chat.

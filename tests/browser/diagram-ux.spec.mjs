@@ -46,7 +46,7 @@ test("reduced motion preserves Mermaid geometry while disabling site transitions
         expect(reducedMotion[index][dimension]).toBeCloseTo(value, 0);
       });
     }
-    await expect(page.getByRole("button", { name: "Dark theme" }).locator("svg"))
+    await expect(page.getByRole("button", { name: "Switch to light theme" }).locator("svg"))
       .toHaveCSS("transition-property", "none");
   }
 });
@@ -93,33 +93,31 @@ test("the reviewer pipeline uses the selected theme for its groups and labels", 
   ]);
   const dark = await palette();
   expect(contrast(...dark)).toBeGreaterThanOrEqual(4.5);
-  await page.getByRole("button", { name: "Light theme" }).click();
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
   await expect.poll(palette).not.toEqual(dark);
   const light = await palette();
   expect(luminance(light[1])).toBeGreaterThan(luminance(dark[1]));
   expect(contrast(...light)).toBeGreaterThanOrEqual(4.5);
 });
 
-test("both theme button icons contrast against their actual backgrounds in each theme", async ({ page }) => {
+test("the theme toggle icon contrasts against its actual background in both themes", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const path of ["/", reviewers]) {
     await page.goto(path);
-    const buttons = page.getByRole("group", { name: "Theme switcher" }).getByRole("button");
-    for (const theme of ["Light theme", "Dark theme"]) {
-      await page.getByRole("button", { name: theme }).click();
-      await expect(buttons.and(page.getByRole("button", { pressed: true }))).toHaveAccessibleName(theme);
+    const button = page.getByRole("navigation", { name: "Main navigation" }).getByRole("button");
+    for (const next of ["light", "dark"]) {
+      await expect(button).toHaveAccessibleName(`Switch to ${next} theme`);
       await page.mouse.move(0, 0);
-      for (const button of await buttons.all()) {
-        const colors = await button.evaluate((element) => {
-          const fill = getComputedStyle(element.querySelector("svg")).fill;
-          let background = getComputedStyle(element).backgroundColor;
-          for (let ancestor = element.parentElement; background === "rgba(0, 0, 0, 0)"; ancestor = ancestor.parentElement) {
-            background = getComputedStyle(ancestor).backgroundColor;
-          }
-          return [fill, background];
-        });
-        expect(contrast(...colors), `${await button.getAttribute("aria-label")} in ${theme}`).toBeGreaterThanOrEqual(3);
-      }
+      const colors = await button.evaluate((element) => {
+        const fill = getComputedStyle(element.querySelector("svg")).fill;
+        let background = getComputedStyle(element).backgroundColor;
+        for (let ancestor = element.parentElement; background === "rgba(0, 0, 0, 0)"; ancestor = ancestor.parentElement) {
+          background = getComputedStyle(ancestor).backgroundColor;
+        }
+        return [fill, background];
+      });
+      expect(contrast(...colors), `Switch to ${next} theme icon contrast`).toBeGreaterThanOrEqual(3);
+      await button.click();
     }
   }
 });
