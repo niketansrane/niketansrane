@@ -127,6 +127,15 @@ test("the shared header does not render the removed role subtitle", async () => 
   }
 });
 
+test("published pages include one Cloudflare Web Analytics beacon and no legacy GA tag", async () => {
+  const beacon = "https://static.cloudflareinsights.com/beacon.min.js";
+  for (const file of await findHtmlFiles(ROOT)) {
+    const html = await readFile(file, "utf8");
+    assert.equal(referencesIn(html).filter((url) => url === beacon).length, 1, fileToRoute(file));
+    assert.doesNotMatch(html, /\/assets\/js\/analytics\.js|googletagmanager\.com/, fileToRoute(file));
+  }
+});
+
 test("Markdown posts have no competing legacy HTML", async () => {
   for (const slug of await markdownSlugs()) {
     const legacy = join(PROJECT_ROOT, "public/blogs", slug, "index.html");

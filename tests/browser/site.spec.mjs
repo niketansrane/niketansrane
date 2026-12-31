@@ -11,6 +11,14 @@ const routes = (await readdir(new URL("../../dist/", import.meta.url), { recursi
 const narrowViewports = [320, 375, 768];
 const writing = routes.filter((route) => route.startsWith("/blogs/") && route !== "/blogs/");
 
+test.beforeEach(async ({ page }) => {
+  // Keep the preview independent of the analytics CDN and out of traffic reports.
+  await page.route("https://static.cloudflareinsights.com/**", (route) => route.fulfill({
+    contentType: "application/javascript",
+    body: "",
+  }));
+});
+
 for (const route of routes) {
   test(`${route} fits narrow screens`, async ({ page }) => {
     for (const width of narrowViewports) {
