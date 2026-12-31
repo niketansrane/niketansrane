@@ -72,13 +72,8 @@ npm run verify
 ## CI and production deployment
 
 - `.github/workflows/check.yml` runs on PRs targeting `main`, pushes to `main`, and manual dispatch. The `build-check` job uses Ubuntu and Node 26, runs `npm ci` and `npm run verify`, installs Chromium, and tests `dist/`. It uploads `browser-report` with review screenshots and failure traces.
-- If the repository Actions variable `PAGES_DEPLOY_ENABLED` is `true`, successful pushes to `main` and manual runs from `main` deploy the tested `dist/` artifact to GitHub Pages. PRs never publish. Set the Pages source to **GitHub Actions**, not branch publishing, and restrict the `github-pages` environment to `main`. Pages settings, DNS, and branch protections are external to this checkout.
-- Use the existing custom domain `www.niketansrane.com` and keep Astro at `/`. The default Pages project URL under `/niketansrane/` is not a valid preview of root-relative links and assets. Set the custom domain in Pages settings, not in a checked-in `CNAME`.
-- Vercel has been the observed production host. Keep `vercel.json` and the existing Vercel project and domain binding available for rollback until Pages has been verified live. This workflow does not deploy to Vercel.
-
-For an authorized cutover:
-
-1. Record the current apex and `www` DNS records, TTLs, redirect behavior, and known-good Vercel deployment. Verify domain ownership in GitHub before pointing DNS at Pages.
-2. Configure Pages, set the custom domain and enable `PAGES_DEPLOY_ENABLED`. Run `check` from `main` and confirm Pages deployed the expected commit. Follow GitHub's custom-domain DNS instructions, wait for the certificate, and enable **Enforce HTTPS**.
-3. Check live HTTPS and the intended apex-to-`www` redirect, all URLs in `tests/public-routes.json`, a nonexistent nested URL (HTTP 404 with the custom page), RSS and sitemap canonical URLs, and representative media and `/_astro/` assets. A passing build is not proof of live routing.
-4. If routing or HTTPS fails, restore the saved DNS records to Vercel. Allow for DNS caching. Retire the Vercel fallback only after the cutover is stable.
+- GitHub Pages serves production at `https://www.niketansrane.com/`. Its source is **GitHub Actions**, the `github-pages` environment allows `main`, and the repository Actions variable `PAGES_DEPLOY_ENABLED` is `true`. Successful pushes to `main` and manual runs from `main` deploy the same `dist/` artifact that passed checks. PRs never publish; a failed check leaves the previous deployment live.
+- The custom domain is verified in GitHub Pages and **Enforce HTTPS** is enabled. Keep Astro at `/`: the default Pages project URL under `/niketansrane/` is not a valid preview of root-relative assets or links. Manage the custom domain in Pages settings, not in a checked-in `CNAME`.
+- Namecheap DNS points `www` to `niketansrane.github.io` and the apex (`@`) to the four GitHub Pages A records. Keep the GitHub ownership verification TXT record. The intended apex behavior is an HTTPS redirect to `www`; don't change the canonical origin.
+- For live verification, confirm the expected commit deployed, then check HTTPS and apex-to-`www` redirection, all URLs in `tests/public-routes.json`, a nonexistent nested URL (HTTP 404 with the custom page), RSS and sitemap canonical URLs, and representative media and `/_astro/` assets. A passing build is not proof of live routing.
+- `vercel.json` is retained for rollback. Keep the Vercel project and domain bindings available until the apex HTTPS redirect is verified; this workflow does not deploy to Vercel.
