@@ -230,7 +230,7 @@ test("header navigation can wrap and uses compact theme icons", async () => {
   assert.match(css, /\.top-bar\{[^}]*flex-wrap:wrap/);
   assert.match(css, /\.contact-links\{[^}]*flex-wrap:wrap/);
   assert.match(css, /\.social-links svg\{width:17px;height:17px/);
-  assert.match(css, /\.theme-btn svg\{width:14px;height:14px/);
+  assert.match(css, /\.theme-btn\{[^}]*min-width:36px;min-height:36px/);
 });
 
 test("code contrast and default social preview metadata are production-ready", async () => {

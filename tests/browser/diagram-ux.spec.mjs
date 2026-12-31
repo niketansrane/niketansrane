@@ -46,7 +46,7 @@ test("reduced motion preserves Mermaid geometry while disabling site transitions
         expect(reducedMotion[index][dimension]).toBeCloseTo(value, 0);
       });
     }
-    await expect(page.getByRole("button", { name: "Switch to light theme" }).locator("svg"))
+    await expect(page.getByRole("button", { name: "Switch to light theme" }).locator(".theme-bhakari"))
       .toHaveCSS("transition-property", "none");
   }
 });
@@ -108,15 +108,17 @@ test("the theme toggle icon contrasts against its actual background in both them
     for (const next of ["light", "dark"]) {
       await expect(button).toHaveAccessibleName(`Switch to ${next} theme`);
       await page.mouse.move(0, 0);
-      const colors = await button.evaluate((element) => {
-        const fill = getComputedStyle(element.querySelector("svg")).fill;
+      const activeIcon = button.locator(next === "light" ? ".theme-bhakari" : ".theme-dosa");
+      await expect(activeIcon).toHaveCSS("z-index", "2");
+      const colors = await activeIcon.evaluate((element) => {
+        const outline = getComputedStyle(element.querySelector(".theme-food")).stroke;
         let background = getComputedStyle(element).backgroundColor;
         for (let ancestor = element.parentElement; background === "rgba(0, 0, 0, 0)"; ancestor = ancestor.parentElement) {
           background = getComputedStyle(ancestor).backgroundColor;
         }
-        return [fill, background];
+        return [outline, background];
       });
-      expect(contrast(...colors), `Switch to ${next} theme icon contrast`).toBeGreaterThanOrEqual(3);
+      expect(contrast(...colors), `Switch to ${next} theme icon outline contrast`).toBeGreaterThanOrEqual(3);
       await button.click();
     }
   }

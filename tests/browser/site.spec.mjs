@@ -41,6 +41,9 @@ for (const route of routes) {
     await page.goto(route);
     await expect(page.locator("main h1")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveCount(1);
+    if (route === "/" || route === "/about/") {
+      await expect(page.locator('main h1 [lang="mr"]')).toHaveText("(निकेतन)");
+    }
     await expect(page.locator('footer a[href="/feed.xml"]')).toHaveAccessibleName(/RSS/i);
     const current = page.locator('header.top-bar a[aria-current="page"]');
     if (["/", "/blogs/", "/projects/", "/about/"].includes(route)) {
@@ -178,7 +181,8 @@ test("Writing filters update the cards and expose their selection", async ({ pag
     await expect(cards.filter({ visible: true })).toHaveCount(count);
     await expect(expected.filter({ visible: true })).toHaveCount(count);
     await expect(group.getByRole("button", { pressed: true })).toHaveText(filter);
-    await expect(page.getByRole("status")).toHaveText(`Showing ${count} ${count === 1 ? "article" : "articles"}.`);
+    await expect(page.getByRole("main").getByRole("status"))
+      .toHaveText(`Showing ${count} ${count === 1 ? "article" : "articles"}.`);
   }
 });
 
@@ -187,8 +191,9 @@ test("Writing category URLs survive reload, Back, and More writing", async ({ pa
   await page.goto("/blogs/?category=personal");
   const personal = page.getByRole("button", { name: "Personal" });
   await expect(personal).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("status")).toHaveText("Showing 1 article.");
-  await expect(page.getByRole("status")).toBeInViewport();
+  const status = page.getByRole("main").getByRole("status");
+  await expect(status).toHaveText("Showing 1 article.");
+  await expect(status).toBeInViewport();
   await page.reload();
   await expect(personal).toHaveAttribute("aria-pressed", "true");
   const post = page.getByRole("link", { name: /Returning to Myself/ });
@@ -250,6 +255,53 @@ test("home and posts share simple underlined navigation", async ({ page }) => {
   }
 });
 
+test("copies the canonical RSS URL without leaving the current page", async ({ context, page }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/about/");
+  const footer = page.locator(".site-footer");
+  await expect(footer.getByRole("link", { name: "RSS feed (XML)" })).toHaveAttribute("href", "/feed.xml");
+  const copy = footer.getByRole("button", { name: "Copy feed link" });
+  await copy.focus();
+  await page.keyboard.press("Enter");
+  await expect(copy).toBeFocused();
+  await expect(footer.getByRole("status")).toHaveText("Feed link copied.");
+  await expect(page).toHaveURL(/\/about\/$/);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("https://www.niketansrane.com/feed.xml");
+});
+
+test("copies plain install commands from both Shanashma pages on mobile", async ({ context, page }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 320, height: 800 });
+  const commands = [
+    "/plugin marketplace add https://github.com/niketansrane/shanashma",
+    "/plugin install ado-flow@shanashma",
+  ].join("\n");
+  for (const route of ["/projects/shanashma/", "/blogs/shanashma-claude-code-plugin-azure-devops/"]) {
+    await page.goto(route);
+    const block = page.locator("[data-copy-install]");
+    await block.getByRole("button", { name: "Copy install commands" }).click();
+    await expect(block.getByRole("status")).toHaveText("Install commands copied.");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(commands);
+  }
+});
+
+test("copy failure leaves the RSS link and install commands available", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async () => { throw new Error("Clipboard denied"); } },
+    });
+  });
+  await page.goto("/projects/shanashma/");
+  const block = page.locator("[data-copy-install]");
+  await block.getByRole("button", { name: "Copy install commands" }).click();
+  await expect(block.getByRole("status")).toHaveText(/Couldn’t copy.*manually/);
+  await expect(block.locator("code")).toContainText("/plugin install ado-flow@shanashma");
+  const footer = page.locator(".site-footer");
+  await footer.getByRole("button", { name: "Copy feed link" }).click();
+  await expect(footer.getByRole("status")).toHaveText(/Couldn’t copy.*RSS link/);
+  await expect(footer.getByRole("link", { name: "RSS feed (XML)" })).toHaveAttribute("href", "/feed.xml");
+});
+
 test("footer icons stay together in one row on home, About, and posts", async ({ page }) => {
   for (const width of [320, 375, 769, 1024]) {
     await page.setViewportSize({ width, height: 800 });
@@ -303,19 +355,19 @@ test("one theme button swaps its icon and action label and keeps the selected th
   await expect(toggle).toHaveCount(1);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(toggle).toHaveAccessibleName("Switch to light theme");
-  const icon = await toggle.locator("path").getAttribute("d");
+  await expect(toggle.locator(".theme-bhakari")).toHaveCSS("z-index", "2");
   await toggle.focus();
   await page.keyboard.press("Enter");
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveAccessibleName("Switch to dark theme");
-  await expect(toggle.locator("path")).not.toHaveAttribute("d", icon);
+  await expect(toggle.locator(".theme-dosa")).toHaveCSS("z-index", "2");
   await page.goto("/projects/");
   expect(await page.locator("html").getAttribute("data-theme")).toBeNull();
   await expect(toggle).toHaveAccessibleName("Switch to dark theme");
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(toggle).toHaveAccessibleName("Switch to light theme");
-  await expect(toggle.locator("path")).toHaveAttribute("d", icon);
+  await expect(toggle.locator(".theme-bhakari")).toHaveCSS("z-index", "2");
 });
 
 test("code panels and their foreground follow the reader's theme", async ({ page }) => {

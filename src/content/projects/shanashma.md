@@ -39,11 +39,13 @@ My work items and repositories often live in different Azure DevOps projects. Ge
 
 Add the marketplace and then install the plugin from inside Claude Code.
 
-**On narrow screens, scroll the command block sideways to see the full marketplace URL.**
+<div data-copy-install>
 
 ```bash
 /plugin marketplace add https://github.com/niketansrane/shanashma
 /plugin install ado-flow@shanashma
 ```
+
+</div>
 
 For the design story and trade-offs, read [Shanashma – A Claude Code Plugin Marketplace for Azure DevOps](/blogs/shanashma-claude-code-plugin-azure-devops/).

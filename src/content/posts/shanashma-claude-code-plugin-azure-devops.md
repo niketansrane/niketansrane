@@ -73,10 +73,14 @@ Right now it's just ado-flow, but any team tool that needs persistent configurat
 
 The install is two commands:
 
+<div data-copy-install>
+
 ```bash
 /plugin marketplace add https://github.com/niketansrane/shanashma
 /plugin install ado-flow@shanashma
 ```
+
+</div>
 
 Here's what it looks like once installed:
 

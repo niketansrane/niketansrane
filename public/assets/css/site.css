@@ -21,6 +21,7 @@
 section{margin-bottom:var(--space-xl)}
 h2{font-size:20px;font-weight:600;margin-bottom:var(--space-lg);color:var(--text-primary)}
 .page-title{font-size:28px;font-weight:600;line-height:1.3;margin-bottom:var(--space-md)}
+.native-name{font-family:system-ui,sans-serif;font-size:.8em;font-weight:500;color:var(--text-secondary);white-space:nowrap}
 .page-subtitle{font-size:14px;color:var(--text-secondary);margin-bottom:var(--space-xl)}
 .home-intro{padding:var(--space-md) 0 var(--space-lg);border-bottom:1px solid var(--border)}
 .home-intro h1{font-size:24px;line-height:1.35;margin-bottom:var(--space-sm)}
@@ -96,8 +97,20 @@ ul.item-description{padding-left:var(--space-lg)}
 
 /* Theme toggle */
 .theme-btn{background:none;border:none;cursor:pointer;min-width:36px;min-height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.theme-btn svg{width:14px;height:14px;fill:var(--text-primary)}
 .theme-btn:hover{background:var(--bg-secondary)}
+.theme-palette{position:relative;isolation:isolate;width:32px;height:32px;pointer-events:none}
+.theme-palette svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.theme-dosa{--food-fill:#fff3d4;--food-edge:#8a724a;--food-detail:#916e43;--food-grain:#bfa780;z-index:2;transform:translate(-5%,7%) rotate(-7deg)}
+.theme-bhakari{--food-fill:#815143;--food-edge:#53352d;--food-detail:#e7ad89;--food-grain:#e7ad89;z-index:1;transform:translate(10%,-9%) rotate(9deg)}
+[data-theme="dark"] .theme-dosa{z-index:1;transform:translate(10%,-9%) rotate(9deg)}
+[data-theme="dark"] .theme-bhakari{--food-edge:#e7ad89;z-index:2;transform:translate(-5%,7%) rotate(-7deg)}
+.theme-food,.theme-food-detail{stroke-linecap:round;stroke-linejoin:round}
+.theme-food{fill:var(--food-fill);stroke:var(--food-edge);stroke-width:1.75}
+.theme-food-detail{fill:none;stroke:var(--food-detail);stroke-width:1.5}
+.theme-food-grain{fill:var(--food-grain)}
+@media (prefers-reduced-motion:no-preference){
+  .theme-palette svg{transition:transform .23s cubic-bezier(.33,.75,.32,1),z-index 0s .115s}
+}
 
 @media(max-width:768px){
   body,.container{padding:0 var(--space-md) var(--space-md)}

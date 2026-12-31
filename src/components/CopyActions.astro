@@ -1,0 +1,107 @@
+<template id="copy-action-template">
+  <span class="copy-actions">
+    <button class="copy-button" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g class="copy-sheets">
+          <rect x="8" y="8" width="12" height="12" rx="2" />
+          <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+        </g>
+        <path class="copy-check" pathLength="1" d="m5 12 4 4L19 6" />
+      </svg>
+      <span data-copy-label></span>
+    </button>
+    <span class="copy-status" role="status" aria-atomic="true"></span>
+  </span>
+</template>
+
+<script>
+  const template = document.querySelector<HTMLTemplateElement>("#copy-action-template");
+
+  function createAction(label: string, value: string, success: string, failure: string) {
+    const action = template!.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const button = action.querySelector("button")!;
+    const status = action.querySelector("[role='status']")!;
+    action.querySelector("[data-copy-label]")!.textContent = label;
+    let pending = false;
+
+    button.addEventListener("click", async () => {
+      if (pending) return;
+      pending = true;
+      action.removeAttribute("data-copied");
+      status.textContent = "";
+
+      try {
+        await navigator.clipboard.writeText(value);
+        action.setAttribute("data-copied", "");
+        status.textContent = success;
+      } catch {
+        status.textContent = failure;
+      } finally {
+        pending = false;
+      }
+    });
+
+    return action;
+  }
+
+  if (template && navigator.clipboard?.writeText) {
+    const canonical = document.querySelector<HTMLLinkElement>("link[rel='canonical']")?.href;
+    for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-copy-feed]")) {
+      const href = link.getAttribute("href");
+      if (!href) continue;
+      const url = new URL(href, canonical ?? location.href);
+      link.after(createAction(
+        "Copy feed link", url.href, "Feed link copied.", "Couldn’t copy. Use the RSS link instead.",
+      ));
+    }
+
+    for (const block of document.querySelectorAll<HTMLElement>("[data-copy-install]")) {
+      const code = block.querySelector("pre > code");
+      const value = code?.textContent?.trimEnd();
+      if (!value) continue;
+      block.prepend(createAction(
+        "Copy install commands", value, "Install commands copied.", "Couldn’t copy. Select the commands to copy them manually.",
+      ));
+    }
+  }
+</script>
+
+<style>
+  .copy-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .55rem;
+    max-inline-size: 100%;
+    font: .85rem/1.35 system-ui, sans-serif;
+  }
+  .copy-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-block-size: 2rem;
+    padding: .25rem .55rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+  }
+  .copy-button:hover, .copy-button:active { background: var(--bg-secondary); }
+  .copy-button svg { width: .95rem; height: .95rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .copy-check, [data-copied] .copy-sheets { display: none; }
+  [data-copied] .copy-check { display: block; color: var(--accent-strong); }
+  .copy-status { color: var(--text-secondary); }
+  .copy-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+  :global(.footer-meta) .copy-actions { margin-inline-start: .45rem; font-size: .75rem; vertical-align: middle; }
+  :global([data-copy-install]) .copy-actions + :global(pre) { margin-block-start: .5rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-copied] .copy-check { animation: copy-confirm .22s ease-out both; }
+  }
+  @keyframes copy-confirm {
+    from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  }
+</style>

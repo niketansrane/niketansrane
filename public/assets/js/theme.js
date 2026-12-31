@@ -1,30 +1,34 @@
-/**
- * Theme Switcher
- * Supports: light and dark (default)
- */
+/** One Light/Dark toggle. Dark is the default. */
 (function() {
   'use strict';
 
   const THEME_KEY = 'preferred-theme';
-  const THEMES = ['light', 'dark'];
+  // The active palette comes to the front: neer dosa for Light, ragi bhakari for Dark.
+  const PALETTE = `<span class="theme-palette" aria-hidden="true">
+    <svg class="theme-bhakari" viewBox="0 0 48 48">
+      <path class="theme-food" d="M6 23c-1-5 4-10 9-12 5-2 9-2 14-1 6 0 12 4 13 10s-3 10-9 13c-5 2-13 3-19 0C9 31 7 28 6 23Z" />
+      <path class="theme-food-detail" d="M7 25c7 5 20 7 32-1" />
+      <path class="theme-food-grain" d="M13 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm7-4a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm5 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm8-4a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm-3 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" />
+    </svg>
+    <svg class="theme-dosa" viewBox="0 0 48 48">
+      <path class="theme-food" d="M6 27c.5-2 2-3 3-4s1-2 2-2l3-3c1-.7 1-2 3-2 .7-1 1-2 2-2l3-3c1-.9 2-2 3-1l16 16c1.7 2.8-3 6.3-7 7.7C25 37 10 34 6 30c-.7-.7-.6-2 0-3Z" />
+      <path class="theme-food-detail" d="M8 28c6.6 3.2 19.7 5.2 30.1-.1m-21.5-9 12.5 9.1" />
+      <circle class="theme-food-grain" cx="14" cy="26" r="1" />
+      <circle class="theme-food-grain" cx="21" cy="24" r="1.25" />
+      <circle class="theme-food-grain" cx="24" cy="15" r="1.05" />
+      <circle class="theme-food-grain" cx="27.5" cy="21" r=".95" />
+      <circle class="theme-food-grain" cx="31" cy="25.5" r="1.1" />
+    </svg>
+  </span>`;
 
-  // The toggle displays the icon for the theme it will switch to.
-  const ICONS = {
-    light: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg>',
-    dark: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>'
-  };
-
-  // Get current theme from localStorage or default to 'dark'
   function getCurrentTheme() {
     try {
-      var theme = localStorage.getItem(THEME_KEY);
-      return THEMES.includes(theme) ? theme : 'dark';
-    } catch(e) {
+      return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    } catch (e) {
       return 'dark';
     }
   }
 
-  // Set theme on document
   function setTheme(theme) {
     if (theme === 'light') {
       document.documentElement.removeAttribute('data-theme');
@@ -33,27 +37,26 @@
     }
     try {
       localStorage.setItem(THEME_KEY, theme);
-    } catch(e) {}
+    } catch (e) {}
 
     // Rich content such as Mermaid diagrams can redraw for the new palette.
     document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: theme } }));
   }
 
   function init() {
-    var theme = getCurrentTheme();
+    let theme = getCurrentTheme();
     setTheme(theme);
-    var nav = document.querySelector('.contact-links');
+    const nav = document.querySelector('.contact-links');
     if (!nav) return;
 
-    var button = document.createElement('button');
+    const button = document.createElement('button');
     button.type = 'button';
     button.className = 'theme-btn';
+    button.innerHTML = PALETTE;
 
     function updateButton() {
-      var next = theme === 'dark' ? 'light' : 'dark';
-      var label = 'Switch to ' + next + ' theme';
-      button.innerHTML = ICONS[next];
-      button.firstElementChild.setAttribute('aria-hidden', 'true');
+      const next = theme === 'dark' ? 'light' : 'dark';
+      const label = 'Switch to ' + next + ' theme';
       button.setAttribute('aria-label', label);
       button.title = label;
     }
@@ -67,7 +70,6 @@
     nav.appendChild(button);
   }
 
-  // Run when DOM is ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
